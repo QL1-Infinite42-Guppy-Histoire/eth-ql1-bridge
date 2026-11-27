@@ -1,0 +1,512 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>ETH ⇄ QL1 ブリッジ | ETH ⇄ QL1 Bridge</title>
+<script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("guppy-theme")==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
+<style>
+  :root{
+    --bg:#dfe7ec; --bg2:#cdd9e0; --card:#f4f8fa; --card2:#ffffff; --ink:#16242e; --muted:#57707d;
+    --line:#a9bfca; --accent:#0e7c86; --accent-d:#095861; --accent-ink:#ffffff;
+    --warn:#b3261e; --warn-bg:#fdf0ef; --ok:#1c7c43;
+    --shadow:0 6px 0 rgba(22,36,46,.18);
+  }
+  [data-theme="dark"]{
+    --bg:#101c24; --bg2:#0b141b; --card:#182630; --card2:#1f3341; --ink:#e7f0f4; --muted:#93aab6;
+    --line:#33505f; --accent:#14a3b0; --accent-d:#0d6e77; --accent-ink:#ffffff;
+    --warn:#ff8a80; --warn-bg:#3a1d1b; --ok:#5fd08c;
+    --shadow:0 6px 0 rgba(0,0,0,.45);
+  }
+  *{box-sizing:border-box}
+  body{margin:0;font-family:"Zen Kaku Gothic New",sans-serif;background:linear-gradient(160deg,var(--bg),var(--bg2));color:var(--ink);min-height:100vh}
+  .wrap{max-width:600px;margin:0 auto;padding:18px 14px 56px}
+  header.top{display:flex;align-items:center;gap:10px;flex-wrap:wrap}
+  .logos{display:flex;align-items:center;gap:6px}
+  .logos img{width:38px;height:38px;object-fit:contain;background:var(--card2);border:2px solid var(--line);padding:3px;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+  .logos .arr{font-family:"Space Grotesk";font-weight:700;color:var(--muted)}
+  h1{font-family:"Space Grotesk","Zen Kaku Gothic New",sans-serif;font-size:22px;margin:0;flex:1;min-width:140px}
+  .hbtns{display:flex;gap:8px;align-items:center}
+  .chipbtn{font-family:inherit;font-weight:700;font-size:13px;padding:9px 12px;background:var(--card2);color:var(--ink);
+    border:2px solid var(--line);cursor:pointer;clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+  .chipbtn:active{transform:translateY(2px)}
+  #connectBtn{background:var(--accent);border-color:var(--accent-d);color:var(--accent-ink);box-shadow:0 4px 0 var(--accent-d)}
+  #connectBtn:active{transform:translateY(3px);box-shadow:none}
+  #connectBtn.connected{background:var(--card2);color:var(--ink);border-color:var(--ok);box-shadow:0 4px 0 rgba(28,124,67,.5);font-family:"Space Grotesk",monospace}
+  .badge{display:inline-block;background:var(--warn);color:#fff;font-size:12px;font-weight:700;padding:3px 10px;margin:14px 0 8px;
+    clip-path:polygon(6px 0,100% 0,calc(100% - 6px) 100%,0 100%)}
+  [data-theme="dark"] .badge{color:#1a0d0c}
+  .devbanner{background:#b3261e;color:#fff;font-weight:700;font-size:13.5px;line-height:1.55;
+    padding:10px 14px;margin:0 0 6px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+    text-align:center}
+  .devbanner .en{display:block;font-weight:600;font-size:12.5px;opacity:.92}
+  .sub{color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.6}
+  .card{background:var(--card);border:2px solid var(--line);padding:16px;margin-bottom:14px;box-shadow:var(--shadow);
+    clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+  .card h2{font-size:15px;margin:0 0 10px;font-weight:900}
+  .row{display:flex;justify-content:space-between;align-items:center;font-size:14px;padding:5px 0;gap:8px}
+  .row b{font-family:"Space Grotesk",monospace;text-align:right}
+  .muted{color:var(--muted);font-size:12px;line-height:1.7}
+  .tabs{display:flex;gap:8px;margin-bottom:14px}
+  .tabs button{flex:1;padding:13px 6px;font-family:inherit;font-weight:900;font-size:15px;cursor:pointer;
+    background:var(--card2);border:2px solid var(--line);color:var(--ink);
+    clip-path:polygon(9px 0,100% 0,100% calc(100% - 9px),calc(100% - 9px) 100%,0 100%,0 9px)}
+  .tabs button.on{background:var(--accent);border-color:var(--accent-d);color:var(--accent-ink);box-shadow:0 4px 0 var(--accent-d)}
+  .tabs button:active{transform:translateY(3px);box-shadow:none}
+  .tabs button:disabled{opacity:.45;cursor:not-allowed;box-shadow:none}
+  .tabs .tag{font-size:10px;font-weight:700;background:var(--warn);color:#fff;padding:1px 6px;margin-left:6px;vertical-align:2px}
+  .flowtabs{display:flex;gap:6px;margin-bottom:14px}
+  .flowtabs button{flex:1;padding:10px 4px;font-family:inherit;font-weight:700;font-size:13px;cursor:pointer;
+    background:var(--card2);border:2px solid var(--line);color:var(--ink);display:flex;align-items:center;justify-content:center;gap:6px;
+    clip-path:polygon(7px 0,100% 0,100% calc(100% - 7px),calc(100% - 7px) 100%,0 100%,0 7px)}
+  .flowtabs button.on{background:var(--ink);color:var(--card);border-color:var(--ink)}
+  .flowtabs button img{width:18px;height:18px;object-fit:contain}
+  .flowtabs button:disabled{opacity:.45;cursor:not-allowed}
+  .sentence{font-size:15px;line-height:1.9;background:var(--card2);border:2px solid var(--line);padding:12px 14px;margin-bottom:12px}
+  .sentence b{font-family:"Space Grotesk",monospace}
+  .sentence .who{color:var(--accent-d);font-weight:700}
+  [data-theme="dark"] .sentence .who{color:var(--accent)}
+  input.amt{width:100%;font-size:22px;font-family:"Space Grotesk",monospace;padding:12px;border:2px solid var(--line);background:var(--card2);color:var(--ink)}
+  input.amt:disabled{opacity:.55}
+  select.token{width:100%;font-size:16px;font-family:inherit;font-weight:700;padding:11px;border:2px solid var(--line);background:var(--card2);color:var(--ink);margin-bottom:10px}
+  .cta{width:100%;padding:15px;font-family:inherit;font-weight:900;font-size:16px;margin-top:12px;border:none;
+    background:var(--accent);color:var(--accent-ink);box-shadow:0 5px 0 var(--accent-d);cursor:pointer;
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+  .cta:active{transform:translateY(4px);box-shadow:none}
+  .cta:disabled{background:#8fa8b3;color:#e8f0f3;box-shadow:0 5px 0 #6d8894;cursor:not-allowed}
+  [data-theme="dark"] .cta:disabled{background:#3c5563;color:#9db4bf;box-shadow:0 5px 0 #2a3f4a}
+  ol.flow{margin:6px 0 0 20px;padding:0;font-size:14px;line-height:2}
+  .warnbox{border:2px solid var(--warn);color:var(--warn);padding:11px 13px;font-size:13px;background:var(--warn-bg);line-height:1.7;
+    clip-path:polygon(10px 0,100% 0,100% calc(100% - 10px),calc(100% - 10px) 100%,0 100%,0 10px)}
+  .waittag{display:inline-block;background:var(--warn);color:#fff;font-size:11px;font-weight:700;padding:2px 8px;margin-left:8px}
+  dialog{border:2px solid var(--line);background:var(--card);color:var(--ink);padding:20px;max-width:92vw;width:380px;
+    clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
+  dialog::backdrop{background:rgba(10,20,28,.55)}
+  .addr{font-family:"Space Grotesk",monospace;font-size:13px;word-break:break-all;background:var(--card2);border:2px solid var(--line);padding:10px;margin:10px 0}
+  .dlgbtns{display:flex;gap:8px}
+  .dlgbtns button{flex:1;padding:11px;font-family:inherit;font-weight:700;cursor:pointer;border:2px solid var(--line);background:var(--card2);color:var(--ink)}
+  .dlgbtns .danger{background:var(--warn);border-color:var(--warn);color:#fff}
+  .hidden{display:none}
+
+  .routechips{display:flex;flex-wrap:wrap;gap:7px;margin-bottom:14px}
+  .routechips button{padding:9px 14px;font-family:"Space Grotesk",inherit;font-weight:700;font-size:14px;cursor:pointer;
+    background:var(--card2);border:2px solid var(--line);color:var(--ink);
+    clip-path:polygon(6px 0,100% 0,100% calc(100% - 6px),calc(100% - 6px) 100%,0 100%,0 6px)}
+  .routechips button.on{background:var(--accent);border-color:var(--accent-d);color:var(--accent-ink);box-shadow:0 3px 0 var(--accent-d)}
+  .routechips button:active{transform:translateY(2px);box-shadow:none}
+</style>
+</head>
+<body>
+<div class="wrap">
+  <div class="devbanner">開発段階のページです。このブリッジはまだ稼働していません。送金はできません。
+    <span class="en">Under development — this bridge is not live yet. No transfers are possible.</span>
+  </div>
+  <header class="top">
+    <div class="logos">
+      <img src="assets/eth-logo.png" alt="Ethereum">
+      <span class="arr">⇄</span>
+      <img src="assets/ql1-logo.png" alt="QL1">
+    </div>
+    <h1 data-i18n="title">ETH ⇄ QL1 ブリッジ</h1>
+    <div class="hbtns">
+      <button class="chipbtn" id="langBtn" onclick="toggleLang()">EN</button>
+      <button class="chipbtn" id="themeBtn" onclick="toggleTheme()">🌙</button>
+      <button class="chipbtn" id="connectBtn" onclick="onConnectClick()" data-i18n="connect">接続する</button>
+    </div>
+  </header>
+
+  <div class="badge" data-i18n="badgeNotOpen">未開通（フォーク前提・未デプロイ）</div>
+  <div class="sub" data-i18n="subtitle">Ethereum と QL1 のあいだで9銘柄を運ぶ双方向ブリッジです。払い出しは自動で、運営は介在しません。フォークと同時に開通する前提の設計です。</div>
+
+  <div class="routechips" id="routeChips"></div>
+
+  <div class="flowtabs">
+    <button id="ftF" class="on" onclick="setFlow('F')"><img src="assets/eth-logo.png" alt=""><span data-i18n="tabToQl1">QL1 へ送る</span></button>
+    <button id="ftB" onclick="setFlow('B')"><img src="assets/ql1-logo.png" alt=""><span data-i18n="tabToEth">ETH へ戻す</span></button>
+    <button id="ftC" onclick="setFlow('C')"><span data-i18n="tabClaim">請求</span></button>
+  </div>
+
+  <!-- 送る（ETH → QL1） -->
+  <div id="flowF">
+    <div class="card">
+      <h2 data-i18n="reserveTitle">リザーブと上限</h2>
+      <div class="row"><span id="resQLabel">QL1 側リザーブ</span><b id="resQ">—</b></div>
+      <div class="row"><span data-i18n="capMax">1回上限</span><b id="capMaxV">—</b></div>
+      <div class="row"><span data-i18n="capMin">最小額</span><b id="capMinV">—</b></div>
+      <div class="row"><span data-i18n="fee">手数料</span><b>0%</b></div>
+      <div class="muted" data-i18n="reserveNote">金庫が未デプロイのため、残高はまだ読めません。デプロイ後は実残高をオンチェーンから読み取って表示します。開通時の在庫はフォークの合意で金庫に配分される想定です。在庫が不足している方向の払い出しは、在庫が貯まるまで待つ形になります。</div>
+    </div>
+    <div class="card">
+      <h2 id="sendTitle">Ethereum から QL1 へ</h2>
+      <div class="sentence" id="sentenceF"></div>
+      <input class="amt" id="amountF" type="text" inputmode="decimal" placeholder="0.0" oninput="renderSentences()">
+      <div class="muted" id="amtNoteF"></div>
+      <button class="cta" id="ctaF" disabled data-i18n="ctaNotOpen">金庫デプロイ後に有効になります</button>
+      <div class="muted" id="netNoteF"></div>
+    </div>
+  </div>
+
+  <!-- 戻す（QL1 → ETH） -->
+  <div id="flowB" class="hidden">
+    <div class="card">
+      <h2 data-i18n="reserveTitle2">リザーブと上限</h2>
+      <div class="row"><span id="resELabel">ETH 側リザーブ</span><b id="resE">—</b></div>
+      <div class="row"><span data-i18n="capMax2">1回上限</span><b id="capMaxV2">—</b></div>
+      <div class="row"><span data-i18n="capMin2">最小額</span><b id="capMinV2">—</b></div>
+      <div class="row"><span data-i18n="fee2">手数料</span><b>0%</b></div>
+      <div class="muted" data-i18n="reserveNote2">金庫が未デプロイのため、残高はまだ読めません。デプロイ後は実残高をオンチェーンから読み取って表示します。開通時の在庫はフォークの合意で金庫に配分される想定です。在庫が不足している方向の払い出しは、在庫が貯まるまで待つ形になります。</div>
+    </div>
+    <div class="card">
+      <h2 id="returnTitle">QL1 から Ethereum へ戻す</h2>
+      <div class="sentence" id="sentenceB"></div>
+      <input class="amt" id="amountB" type="text" inputmode="decimal" placeholder="0.0" oninput="renderSentences()">
+      <div class="muted" id="amtNoteB"></div>
+      <button class="cta" id="ctaB" disabled data-i18n="ctaMove">戻す</button>
+      <div class="muted" id="netNoteB"></div>
+    </div>
+  </div>
+
+  <!-- 請求（Claim） -->
+  <div id="flowC" class="hidden">
+    <div class="card">
+      <h2 data-i18n="claimTitle">受け取り待ちの額</h2>
+      <div class="muted" data-i18n="claimDesc">入金が証明されると、受け側の金庫が自動で払い出します。在庫不足で払い出せなかった分はここに残り、在庫が貯まれば受け取れます。</div>
+      <div class="row" style="margin-top:8px"><span id="claimQLabel">QL1 で受け取れる額</span><b><span id="claimQ">—</span><span class="waittag hidden" id="waitQ" data-i18n="waitTag">在庫待ち</span></b></div>
+      <button class="cta" id="claimBtnQ" disabled data-i18n="ctaClaimQ">QL1 で受け取る</button>
+      <div class="row" style="margin-top:14px"><span id="claimELabel">ETH で受け取れる額</span><b><span id="claimE">—</span><span class="waittag hidden" id="waitE" data-i18n="waitTag2">在庫待ち</span></b></div>
+      <button class="cta" id="claimBtnE" disabled data-i18n="ctaClaimE">ETH で受け取る</button>
+      <div class="muted" style="margin-top:10px" data-i18n="claimNote">「在庫待ち」の間は、その方向のリザーブが不足しています。リザーブが貯まれば受け取れるようになります。受け取り待ちの額そのものは消えません。</div>
+    </div>
+    <div class="card">
+      <h2 data-i18n="flowTitle">流れ</h2>
+      <ol class="flow">
+        <li data-i18n="flow1">送り側の金庫へ入金する（誰でも可、許可は不要）</li>
+        <li data-i18n="flow2">入金の証明が反対側へ届く（誰でも配送できる）</li>
+        <li data-i18n="flow3">受け側の金庫が証明を検証する</li>
+        <li data-i18n="flow4">自動で払い出される。在庫不足だった分はこの「請求」タブで受け取る</li>
+      </ol>
+    </div>
+  </div>
+
+  <div class="card hidden" id="routeNoteCard">
+    <h2 id="routeNoteTitle"></h2>
+    <div class="muted" id="routeNoteBody"></div>
+  </div>
+
+  <div class="warnbox" data-i18n="warnMain">払い出しは自動で、運営は介在しません。証明の検証はフォーク側のバリデータ集合に依存します（チェーン自体への信頼と同等）。現行チェーンでは qUSDT などの管理権限（ブラックリスト等）が旧開発側のアドレスに残りますが、フォークの合意で中立化する想定です。</div>
+
+  <div class="muted" style="margin-top:14px" data-i18n="footerNote">このページは開通前の案内です。送金はまだできません。対象外：QOM、KET、O。</div>
+</div>
+
+<dialog id="acctDialog">
+  <h2 style="margin:0 0 4px;font-size:16px" data-i18n="acctTitle">接続中のウォレット</h2>
+  <div class="addr" id="acctAddr"></div>
+  <div class="muted" id="acctChain"></div>
+  <div class="dlgbtns" style="margin-top:14px">
+    <button onclick="document.getElementById('acctDialog').close()" data-i18n="close">閉じる</button>
+    <button class="danger" onclick="disconnectWallet()" data-i18n="disconnect">接続を解除</button>
+  </div>
+</dialog>
+
+<script>
+// ================= ルート定義（アドレス・decimals は 2026-11-26 オンチェーン実測） =================
+const ROUTES = [
+  { key:"USDT",  eth:"0xdAC17F958D2ee523a2206206994597C13D831ec7", ql1:"0xC276b91c0e8D10260af7b67009d2683bB7776308", ethSym:"USDT",  ql1Sym:"qUSDT",  dec:6,  cap:null, min:null },
+  { key:"USDC",  eth:"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", ql1:"0xb0a125E9673DC8e12BbCD0769c1257Cf4A836D54", ethSym:"USDC",  ql1Sym:"qUSDC",  dec:6,  cap:null, min:null },
+  { key:"DAI",   eth:"0x6B175474E89094C44Da98b954EedeAC495271d0F", ql1:"0x8CB00ee173Ae1c35d66118b7E08a69a0D4da06F2", ethSym:"DAI",   ql1Sym:"qDAI",   dec:18, cap:null, min:null },
+  { key:"WETH",  eth:"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", ql1:"0xBF0DD7C17d6dc894dFB22Ad2Ccc62c90d25f4146", ethSym:"WETH",  ql1Sym:"WETH",   dec:18, cap:null, min:null },
+  { key:"CAW",   eth:"0x1d5aE334d760032417691bB1E33601b08E251AEE", ql1:"0xd2140E16aDf37194036865E90BbCA1139b739d0D", ethSym:"WCAW",  ql1Sym:"qCAW",   dec:18, cap:null, min:null },
+  { key:"OSAK",  eth:"0xa21Af1050F7B26e0cfF45ee51548254C41ED6b5c", ql1:"0x5b6aF20880A583128170d8C1fC319889fF405a5A", ethSym:"OSAK",  ql1Sym:"qOSAK",  dec:18, cap:null, min:null },
+  { key:"DOGS",  eth:"0x23a5a5Ad7Ac5FB8CbC71185F90AC831365698d5D", ql1:"0xAC0d6D4DC3f34B489A5bC580D83884aF2A33ebad", ethSym:"DOGS",  ql1Sym:"qDOGS",  dec:18, cap:null, min:null },
+  { key:"SLACK", eth:"0xfEF4C6B56e011a684dC2054aFd576d83817C2620", ql1:"0x837bfD2D076d3326cA78fAb3B13246852638Bb1D", ethSym:"SLACK", ql1Sym:"qSLACK", dec:18, cap:null, min:null },
+  { key:"XFUND", eth:"0x892A6f9dF0147e5f079b0993F486F9acA3c87881", ql1:"0x0d2FDD551199513D89D64d766E053E6fBC838831", ethSym:"xFUND", ql1Sym:"xFUND",  dec:9,  cap:null, min:null },
+];
+const CONFIG = {
+  ethVault: null, // デプロイ後に設定。null = 未デプロイ
+  ql1Vault: null,
+  ethRpc: "https://ethereum.publicnode.com",
+  ql1Rpc: "https://evm-rpc-ql1.foxxone.one",
+  chains: { eth: { id: 1, name: "Ethereum" }, ql1: { id: 766, name: "QL1" } },
+};
+
+// ================= 多言語 =================
+const I18N = {
+  ja: {
+    title: "ETH ⇄ QL1 ブリッジ", connect: "接続する", badgeNotOpen: "未開通（フォーク前提・未デプロイ）",
+    subtitle: "Ethereum と QL1 のあいだで9銘柄を運ぶ双方向ブリッジです。払い出しは自動で、運営は介在しません。フォークと同時に開通する前提の設計です。",
+    tabToQl1: "QL1 へ送る", tabToEth: "ETH へ戻す", tabClaim: "請求",
+    reserveTitle: "リザーブと上限", reserveTitle2: "リザーブと上限",
+    capMax: "1回上限", capMin: "最小額", fee: "手数料", capMax2: "1回上限", capMin2: "最小額", fee2: "手数料",
+    reserveNote: "金庫が未デプロイのため、残高はまだ読めません。デプロイ後は実残高をオンチェーンから読み取って表示します。開通時の在庫はフォークの合意で金庫に配分される想定です。在庫が不足している方向の払い出しは、在庫が貯まるまで待つ形になります。",
+    reserveNote2: "金庫が未デプロイのため、残高はまだ読めません。デプロイ後は実残高をオンチェーンから読み取って表示します。開通時の在庫はフォークの合意で金庫に配分される想定です。在庫が不足している方向の払い出しは、在庫が貯まるまで待つ形になります。",
+    ctaNotOpen: "金庫デプロイ後に有効になります", ctaMove: "戻す",
+    claimTitle: "受け取り待ちの額",
+    claimDesc: "入金が証明されると、受け側の金庫が自動で払い出します。在庫不足で払い出せなかった分はここに残り、在庫が貯まれば受け取れます。",
+    waitTag: "在庫待ち", waitTag2: "在庫待ち",
+    ctaClaimQ: "QL1 で受け取る", ctaClaimE: "ETH で受け取る",
+    claimNote: "「在庫待ち」の間は、その方向のリザーブが不足しています。リザーブが貯まれば受け取れるようになります。受け取り待ちの額そのものは消えません。",
+    flowTitle: "流れ",
+    flow1: "送り側の金庫へ入金する（誰でも可、許可は不要）",
+    flow2: "入金の証明が反対側へ届く（誰でも配送できる）",
+    flow3: "受け側の金庫が証明を検証する",
+    flow4: "自動で払い出される。在庫不足だった分はこの「請求」タブで受け取る",
+    warnMain: "払い出しは自動で、運営は介在しません。証明の検証はフォーク側のバリデータ集合に依存します（チェーン自体への信頼と同等）。現行チェーンでは qUSDT などの管理権限（ブラックリスト等）が旧開発側のアドレスに残りますが、フォークの合意で中立化する想定です。",
+    footerNote: "このページは開通前の案内です。送金はまだできません。対象外：QOM、KET、O。",
+    acctTitle: "接続中のウォレット", close: "閉じる", disconnect: "接続を解除",
+    noProvider: "ウォレットが見つかりません。MetaMask などのウォレットを入れたブラウザで開いてください。",
+    connectWallet: "ウォレットを接続してください",
+    needChain: "この操作では {chain} への接続が必要です。",
+    connectedChain: "接続中のチェーン：{chain}",
+    resQFmt: "QL1 側リザーブ（{sym}）", resEFmt: "ETH 側リザーブ（{sym}）",
+    claimQFmt: "QL1 で受け取れる額（{sym}）", claimEFmt: "ETH で受け取れる額（{sym}）",
+    sendTitleFmt: "Ethereum から QL1 へ（{sym}）", returnTitleFmt: "QL1 から Ethereum へ戻す（{sym}）",
+    sentenceF: "<b>{amt}</b> {sym} を <span class='who'>{from}</span> から <span class='who'>{to}</span> へ送り、{recv} で受け取ります。",
+    sentenceB: "<b>{amt}</b> {sym} を <span class='who'>{from}</span> から <span class='who'>{to}</span> へ戻し、{recv} で受け取ります。",
+    yourWallet: "あなたのウォレット",
+    amtNoteFmt: "単位は {sym}（{dec} decimals、1:1）。",
+    capTbd: "開通時に設定",
+    cawNoteTitle: "CAW ルートについて",
+    cawNote: "qCAW は総供給の約97%が上位2アドレスに集中しています。在庫はフォークの合意によるジェネシス配分が本線です（旧金庫の残高 約1.03兆 qCAW も原資候補）。ETH 側は WCAW が対応トークンです。",
+  },
+  en: {
+    title: "ETH ⇄ QL1 Bridge", connect: "Connect", badgeNotOpen: "Not open yet (fork-based, not deployed)",
+    subtitle: "A two-way bridge for 9 tokens between Ethereum and QL1. Payouts are automatic; no operator is involved. Designed to open together with the hard fork.",
+    tabToQl1: "Bridge to QL1", tabToEth: "Return to ETH", tabClaim: "Claim",
+    reserveTitle: "Reserves & limits", reserveTitle2: "Reserves & limits",
+    capMax: "Per-tx cap", capMin: "Minimum", fee: "Fee", capMax2: "Per-tx cap", capMin2: "Minimum", fee2: "Fee",
+    reserveNote: "The vaults are not deployed yet, so balances cannot be read. After deployment, live balances are read from chain. The opening reserve is expected to be allocated to the vault by fork agreement. Payouts in a direction with insufficient reserve wait until the reserve refills.",
+    reserveNote2: "The vaults are not deployed yet, so balances cannot be read. After deployment, live balances are read from chain. The opening reserve is expected to be allocated to the vault by fork agreement. Payouts in a direction with insufficient reserve wait until the reserve refills.",
+    ctaNotOpen: "Available after the vaults are deployed", ctaMove: "Move back",
+    claimTitle: "Amounts awaiting payout",
+    claimDesc: "Once your deposit is proven, the receiving vault pays out automatically. Amounts that could not be paid due to insufficient reserve stay here and become claimable once the reserve refills.",
+    waitTag: "Waiting for reserve", waitTag2: "Waiting for reserve",
+    ctaClaimQ: "Receive on QL1", ctaClaimE: "Receive on ETH",
+    claimNote: "While 'Waiting for reserve' is shown, that direction's reserve is insufficient. Your amount does not disappear; it becomes receivable once the reserve refills.",
+    flowTitle: "How it works",
+    flow1: "Deposit into the vault on the sending side (open to anyone, no permission needed)",
+    flow2: "Proof of the deposit is delivered to the other side (anyone can deliver it)",
+    flow3: "The receiving vault verifies the proof",
+    flow4: "Paid out automatically. Anything held back by insufficient reserve can be received from this Claim tab",
+    warnMain: "Payouts are automatic; no operator is involved. Proof verification relies on the fork's validator set (the same trust as the chain itself). On the current chain, admin rights over tokens such as qUSDT (blacklist etc.) remain with the old developer's address; the fork agreement is expected to neutralize them.",
+    footerNote: "This page is a pre-launch notice. Transfers are not possible yet. Not covered: QOM, KET, O.",
+    acctTitle: "Connected wallet", close: "Close", disconnect: "Disconnect",
+    noProvider: "No wallet found. Open this page in a browser with a wallet such as MetaMask.",
+    connectWallet: "Connect your wallet to continue",
+    needChain: "This action needs a connection to {chain}.",
+    connectedChain: "Connected chain: {chain}",
+    resQFmt: "QL1 reserve ({sym})", resEFmt: "ETH reserve ({sym})",
+    claimQFmt: "Receivable on QL1 ({sym})", claimEFmt: "Receivable on ETH ({sym})",
+    sendTitleFmt: "Ethereum to QL1 ({sym})", returnTitleFmt: "QL1 back to Ethereum ({sym})",
+    sentenceF: "Bridge <b>{amt}</b> {sym} from <span class='who'>{from}</span> to <span class='who'>{to}</span> and receive {recv}.",
+    sentenceB: "Move <b>{amt}</b> {sym} back from <span class='who'>{from}</span> to <span class='who'>{to}</span> and receive {recv}.",
+    yourWallet: "your wallet",
+    amtNoteFmt: "Unit: {sym} ({dec} decimals, 1:1).",
+    capTbd: "Set at opening",
+    cawNoteTitle: "About the CAW route",
+    cawNote: "About 97% of qCAW supply sits in the top 2 addresses. Its reserve is planned as a genesis allocation by fork agreement (the old vault's balance of about 1.03 trillion qCAW is another candidate source). On the ETH side, the paired token is WCAW.",
+  },
+};
+let lang = "ja";
+try { lang = localStorage.getItem("bridge-lang") === "en" ? "en" : "ja"; } catch(e) {}
+function t(k){ return I18N[lang][k] || k; }
+function applyLang(){
+  document.querySelectorAll("[data-i18n]").forEach(el => {
+    const k = el.getAttribute("data-i18n");
+    if (I18N[lang][k]) el.textContent = I18N[lang][k];
+  });
+  document.getElementById("langBtn").textContent = lang === "ja" ? "EN" : "JA";
+  document.documentElement.lang = lang;
+  renderRoute(); updateNetNotes();
+}
+function toggleLang(){
+  lang = lang === "ja" ? "en" : "ja";
+  try { localStorage.setItem("bridge-lang", lang); } catch(e) {}
+  applyLang();
+}
+function toggleTheme(){
+  const next = document.documentElement.dataset.theme === "dark" ? "light" : "dark";
+  document.documentElement.dataset.theme = next;
+  try { localStorage.setItem("guppy-theme", next); } catch(e) {}
+  document.getElementById("themeBtn").textContent = next === "dark" ? "☀️" : "🌙";
+}
+
+// ================= ルート / 流れ =================
+let routeIdx = 0, flow = "F";
+function R(){ return ROUTES[routeIdx]; }
+function buildChips(){
+  const box = document.getElementById("routeChips");
+  box.innerHTML = "";
+  ROUTES.forEach((r, i) => {
+    const b = document.createElement("button");
+    b.textContent = r.key;
+    if (i === routeIdx) b.classList.add("on");
+    b.onclick = () => { routeIdx = i; buildChips(); renderRoute(); refreshClaims(); refreshReserves(); };
+    box.appendChild(b);
+  });
+}
+function setFlow(f){
+  flow = f;
+  document.getElementById("flowF").classList.toggle("hidden", f !== "F");
+  document.getElementById("flowB").classList.toggle("hidden", f !== "B");
+  document.getElementById("flowC").classList.toggle("hidden", f !== "C");
+  document.getElementById("ftF").classList.toggle("on", f === "F");
+  document.getElementById("ftB").classList.toggle("on", f === "B");
+  document.getElementById("ftC").classList.toggle("on", f === "C");
+  if (f === "C") refreshClaims();
+  updateNetNotes();
+}
+function fmtCap(r, v){ return v === null ? t("capTbd") : v.toLocaleString() + " " + (r === "F" ? R().ethSym : R().ql1Sym); }
+function renderRoute(){
+  const r = R();
+  document.getElementById("resQLabel").textContent = t("resQFmt").replace("{sym}", r.ql1Sym);
+  document.getElementById("resELabel").textContent = t("resEFmt").replace("{sym}", r.ethSym);
+  document.getElementById("claimQLabel").textContent = t("claimQFmt").replace("{sym}", r.ql1Sym);
+  document.getElementById("claimELabel").textContent = t("claimEFmt").replace("{sym}", r.ethSym);
+  document.getElementById("sendTitle").textContent = t("sendTitleFmt").replace("{sym}", r.ethSym);
+  document.getElementById("returnTitle").textContent = t("returnTitleFmt").replace("{sym}", r.ql1Sym);
+  document.getElementById("capMaxV").textContent = fmtCap("F", r.cap);
+  document.getElementById("capMinV").textContent = fmtCap("F", r.min);
+  document.getElementById("capMaxV2").textContent = fmtCap("B", r.cap);
+  document.getElementById("capMinV2").textContent = fmtCap("B", r.min);
+  document.getElementById("amtNoteF").textContent = t("amtNoteFmt").replace("{sym}", r.ethSym).replace("{dec}", r.dec);
+  document.getElementById("amtNoteB").textContent = t("amtNoteFmt").replace("{sym}", r.ql1Sym).replace("{dec}", r.dec);
+  const note = document.getElementById("routeNoteCard");
+  if (r.key === "CAW") {
+    note.classList.remove("hidden");
+    document.getElementById("routeNoteTitle").textContent = t("cawNoteTitle");
+    document.getElementById("routeNoteBody").textContent = t("cawNote");
+  } else note.classList.add("hidden");
+  document.getElementById("resQ").textContent = "—";
+  document.getElementById("resE").textContent = "—";
+  renderSentences();
+}
+function renderSentences(){
+  const r = R();
+  const who = account ? shortAddr(account) : t("yourWallet");
+  const aF = document.getElementById("amountF").value || "0.0";
+  const aB = document.getElementById("amountB").value || "0.0";
+  document.getElementById("sentenceF").innerHTML =
+    t("sentenceF").replace("{amt}", aF).replace("{sym}", r.ethSym).replace("{recv}", r.ql1Sym)
+      .replace("{from}", who + " (ETH)").replace("{to}", who + " (QL1)");
+  document.getElementById("sentenceB").innerHTML =
+    t("sentenceB").replace("{amt}", aB).replace("{sym}", r.ql1Sym).replace("{recv}", r.ethSym)
+      .replace("{from}", who + " (QL1)").replace("{to}", who + " (ETH)");
+  if (!account) {
+    document.getElementById("sentenceF").innerHTML += "<br><span class='muted'>" + t("connectWallet") + "</span>";
+    document.getElementById("sentenceB").innerHTML += "<br><span class='muted'>" + t("connectWallet") + "</span>";
+  }
+}
+
+// ================= ウォレット接続（統一方式） =================
+let account = null, chainId = null;
+function shortAddr(a){ return a.slice(0, 6) + "…" + a.slice(-4); }
+function provider(){ return window.ethereum || null; }
+async function onConnectClick(){
+  if (account) { openAccountDialog(); return; }
+  const p = provider();
+  if (!p) { alert(t("noProvider")); return; }
+  try {
+    const accs = await p.request({ method: "eth_requestAccounts" });
+    if (accs && accs[0]) setAccount(accs[0]);
+    const cid = await p.request({ method: "eth_chainId" });
+    chainId = parseInt(cid, 16); updateNetNotes();
+  } catch(e) { /* 拒否されたら何もしない */ }
+}
+function setAccount(a){
+  account = a;
+  const btn = document.getElementById("connectBtn");
+  btn.textContent = shortAddr(a);
+  btn.classList.add("connected");
+  renderSentences(); refreshClaims();
+}
+function openAccountDialog(){
+  document.getElementById("acctAddr").textContent = account;
+  const name = chainId === 1 ? "Ethereum" : chainId === 766 ? "QL1" : ("chainId " + chainId);
+  document.getElementById("acctChain").textContent = t("connectedChain").replace("{chain}", name);
+  document.getElementById("acctDialog").showModal();
+}
+async function disconnectWallet(){
+  const p = provider();
+  if (p && p.request) {
+    try { await p.request({ method: "wallet_revokePermissions", params: [{ eth_accounts: {} }] }); } catch(e) {}
+  }
+  account = null; chainId = null;
+  const btn = document.getElementById("connectBtn");
+  btn.textContent = t("connect");
+  btn.classList.remove("connected");
+  document.getElementById("acctDialog").close();
+  renderSentences(); refreshClaims(); updateNetNotes();
+}
+if (window.ethereum) {
+  window.ethereum.on && window.ethereum.on("accountsChanged", accs => {
+    if (accs && accs[0]) setAccount(accs[0]); else disconnectWallet();
+  });
+  window.ethereum.on && window.ethereum.on("chainChanged", cid => {
+    chainId = parseInt(cid, 16); updateNetNotes();
+  });
+}
+function updateNetNotes(){
+  const fc = flow === "F" ? CONFIG.chains.eth : flow === "B" ? CONFIG.chains.ql1 : null;
+  [["netNoteF", CONFIG.chains.eth], ["netNoteB", CONFIG.chains.ql1]].forEach(([id, ch]) => {
+    const el = document.getElementById(id);
+    if (!el) return;
+    el.textContent = (account && chainId !== null && fc && chainId !== fc.id && ch.id === fc.id)
+      ? t("needChain").replace("{chain}", fc.name) : "";
+  });
+}
+
+// ================= オンチェーン読み取り =================
+async function rpc(url, method, params){
+  const r = await fetch(url, { method: "POST", headers: { "Content-Type": "application/json" },
+    body: JSON.stringify({ jsonrpc: "2.0", id: 1, method, params }) });
+  const j = await r.json(); return j.result;
+}
+function encAddr(a){ return a.replace("0x", "").padStart(64, "0"); }
+async function tokenBalance(rpcUrl, token, holder, dec){
+  const raw = await rpc(rpcUrl, "eth_call", [{ to: token, data: "0x70a08231" + encAddr(holder) }, "latest"]);
+  return Number(BigInt(raw)) / Math.pow(10, dec);
+}
+function fmtAmt(v, sym){
+  return v.toLocaleString(undefined, { maximumFractionDigits: 6 }) + " " + sym;
+}
+async function refreshReserves(){
+  const r = R();
+  if (CONFIG.ql1Vault) {
+    try { document.getElementById("resQ").textContent = fmtAmt(await tokenBalance(CONFIG.ql1Rpc, r.ql1, CONFIG.ql1Vault, r.dec), r.ql1Sym); } catch(e) {}
+  }
+  if (CONFIG.ethVault) {
+    try { document.getElementById("resE").textContent = fmtAmt(await tokenBalance(CONFIG.ethRpc, r.eth, CONFIG.ethVault, r.dec), r.ethSym); } catch(e) {}
+  }
+}
+async function readPending(vault, token, rpcUrl, dec){
+  const data = "0x00886141" + encAddr(token) + encAddr(account); // pendingPayout(address,address)
+  const raw = await rpc(rpcUrl, "eth_call", [{ to: vault, data }, "latest"]);
+  return Number(BigInt(raw)) / Math.pow(10, dec);
+}
+async function refreshClaims(){
+  const r = R();
+  const setSide = async (claimEl, waitEl, btnEl, vault, token, rpcUrl, sym) => {
+    const cEl = document.getElementById(claimEl), wEl = document.getElementById(waitEl), bEl = document.getElementById(btnEl);
+    if (!account || !vault) { cEl.textContent = "—"; wEl.classList.add("hidden"); bEl.disabled = true; return; }
+    try {
+      const pending = await readPending(vault, token, rpcUrl, r.dec);
+      const reserve = await tokenBalance(rpcUrl, token, vault, r.dec);
+      cEl.textContent = fmtAmt(pending, sym);
+      const waiting = pending > reserve;
+      wEl.classList.toggle("hidden", !waiting);
+      bEl.disabled = waiting || pending <= 0;
+    } catch(e) { cEl.textContent = "—"; bEl.disabled = true; }
+  };
+  await setSide("claimQ", "waitQ", "claimBtnQ", CONFIG.ql1Vault, r.ql1, CONFIG.ql1Rpc, r.ql1Sym);
+  await setSide("claimE", "waitE", "claimBtnE", CONFIG.ethVault, r.eth, CONFIG.ethRpc, r.ethSym);
+}
+buildChips();
+document.getElementById("themeBtn").textContent =
+  document.documentElement.dataset.theme === "dark" ? "☀️" : "🌙";
+applyLang();
+refreshReserves();
+</script>
+</body>
+</html>
