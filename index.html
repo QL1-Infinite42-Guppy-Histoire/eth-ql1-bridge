@@ -217,7 +217,7 @@ const ROUTES = [
   { key:"USDC",  eth:"0xA0b86991c6218b36c1d19D4a2e9Eb0cE3606eB48", ql1:"0xb0a125E9673DC8e12BbCD0769c1257Cf4A836D54", ethSym:"USDC",  ql1Sym:"qUSDC",  dec:6,  cap:null, min:null },
   { key:"DAI",   eth:"0x6B175474E89094C44Da98b954EedeAC495271d0F", ql1:"0x8CB00ee173Ae1c35d66118b7E08a69a0D4da06F2", ethSym:"DAI",   ql1Sym:"qDAI",   dec:18, cap:null, min:null },
   { key:"WETH",  eth:"0xC02aaA39b223FE8D0A0e5C4F27eAD9083C756Cc2", ql1:"0xBF0DD7C17d6dc894dFB22Ad2Ccc62c90d25f4146", ethSym:"WETH",  ql1Sym:"WETH",   dec:18, cap:null, min:null },
-  { key:"CAW",   eth:"0x1d5aE334d760032417691bB1E33601b08E251AEE", ql1:"0xd2140E16aDf37194036865E90BbCA1139b739d0D", ethSym:"WCAW",  ql1Sym:"qCAW",   dec:18, cap:null, min:null },
+  { key:"CAW",   eth:"0xf3b9569F82B18aEf890De263B84189bd33EBe452", ql1:"0xd2140E16aDf37194036865E90BbCA1139b739d0D", ethSym:"CAW",  ql1Sym:"qCAW",   dec:18, cap:null, min:null },
   { key:"OSAK",  eth:"0xa21Af1050F7B26e0cfF45ee51548254C41ED6b5c", ql1:"0x5b6aF20880A583128170d8C1fC319889fF405a5A", ethSym:"OSAK",  ql1Sym:"qOSAK",  dec:18, cap:null, min:null },
   { key:"DOGS",  eth:"0x23a5a5Ad7Ac5FB8CbC71185F90AC831365698d5D", ql1:"0xAC0d6D4DC3f34B489A5bC580D83884aF2A33ebad", ethSym:"DOGS",  ql1Sym:"qDOGS",  dec:18, cap:null, min:null },
   { key:"SLACK", eth:"0xfEF4C6B56e011a684dC2054aFd576d83817C2620", ql1:"0x837bfD2D076d3326cA78fAb3B13246852638Bb1D", ethSym:"SLACK", ql1Sym:"qSLACK", dec:18, cap:null, min:null },
@@ -268,7 +268,7 @@ const I18N = {
     amtNoteFmt: "単位は {sym}（{dec} decimals、1:1）。",
     capTbd: "開通時に設定",
     cawNoteTitle: "CAW ルートについて",
-    cawNote: "qCAW は総供給の約97%が上位2アドレスに集中しています。在庫はフォークの合意によるジェネシス配分が本線です（旧金庫の残高 約1.03兆 qCAW も原資候補）。ETH 側は WCAW が対応トークンです。",
+    cawNote: "qCAW は総供給の約97%が上位2アドレスに集中しています。在庫はフォークの合意によるジェネシス配分が本線です（旧金庫の残高 約1.03兆 qCAW も原資候補）。ETH 側は CAW が対応トークンです。",
   },
   en: {
     title: "ETH ⇄ QL1 Bridge", connect: "Connect", badgeNotOpen: "Not open yet (fork-based, not deployed)",
@@ -305,7 +305,7 @@ const I18N = {
     amtNoteFmt: "Unit: {sym} ({dec} decimals, 1:1).",
     capTbd: "Set at opening",
     cawNoteTitle: "About the CAW route",
-    cawNote: "About 97% of qCAW supply sits in the top 2 addresses. Its reserve is planned as a genesis allocation by fork agreement (the old vault's balance of about 1.03 trillion qCAW is another candidate source). On the ETH side, the paired token is WCAW.",
+    cawNote: "About 97% of qCAW supply sits in the top 2 addresses. Its reserve is planned as a genesis allocation by fork agreement (the old vault's balance of about 1.03 trillion qCAW is another candidate source). On the ETH side, the paired token is CAW itself.",
   },
 };
 let lang = "ja";
