@@ -1,5 +1,5 @@
 <!DOCTYPE html>
-<html lang="ja">
+<html lang="en">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
@@ -976,11 +976,10 @@ const I18N = {
 };
 const LANG_META = [["ja","日本語"],["en","English"],["zh","中文"],["ko","한국어"],["es","Español"],["pt","Português"],["fr","Français"],["de","Deutsch"],["ru","Русский"],["it","Italiano"],["nl","Nederlands"],["fa","فارسی"],["ar","العربية"],["tr","Türkçe"],["hi","हिन्दी"],["id","Bahasa Indonesia"],["vi","Tiếng Việt"],["th","ไทย"],["pl","Polski"],["uk","Українська"]];
 const RTL_LANGS = ["ar", "fa"];
-let lang = "ja";
+let lang = "en";
 try {
   const saved = localStorage.getItem("bridge-lang");
   if (saved && I18N[saved]) lang = saved;
-  else { const nav = (navigator.language || "ja").slice(0, 2); if (I18N[nav]) lang = nav; }
 } catch(e) {}
 function t(k){ return I18N[lang][k] || k; }
 function applyLang(){
