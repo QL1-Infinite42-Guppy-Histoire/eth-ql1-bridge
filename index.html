@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>ETH ⇄ QL1 ブリッジ | ETH ⇄ QL1 Bridge</title>
+<title>ETH ⇄ QL1 Bridge</title>
 <script>(function(){try{document.documentElement.dataset.theme=localStorage.getItem("guppy-theme")==="dark"?"dark":"light";}catch(e){document.documentElement.dataset.theme="light";}})();</script>
 <link rel="preconnect" href="https://fonts.googleapis.com">
 <link href="https://fonts.googleapis.com/css2?family=Space+Grotesk:wght@500;700&family=Zen+Kaku+Gothic+New:wght@500;700;900&display=swap" rel="stylesheet">
@@ -41,7 +41,7 @@
   .devbanner{background:#b3261e;color:#fff;font-weight:700;font-size:13.5px;line-height:1.55;
     padding:10px 14px;margin:0 0 6px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
     text-align:center}
-  .devbanner .en{display:block;font-weight:600;font-size:12.5px;opacity:.92}
+  .devbanner span{display:block}
   .sub{color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.6}
   .card{background:var(--card);border:2px solid var(--line);padding:16px;margin-bottom:14px;box-shadow:var(--shadow);
     clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
@@ -100,8 +100,7 @@
 </head>
 <body>
 <div class="wrap">
-  <div class="devbanner">開発段階のページです。このブリッジはまだ稼働していません。送金はできません。
-    <span class="en">Under development — this bridge is not live yet. No transfers are possible.</span>
+  <div class="devbanner"><span id="bannerJa" style="display:none">開発段階のページです。このブリッジはまだ稼働していません。送金はできません。</span><span id="bannerEn">Under development — this bridge is not live yet. No transfers are possible.</span>
   </div>
   <header class="top">
     <div class="logos">
@@ -109,41 +108,41 @@
       <span class="arr">⇄</span>
       <img src="assets/ql1-logo.png" alt="QL1">
     </div>
-    <h1 data-i18n="title">ETH ⇄ QL1 ブリッジ</h1>
+    <h1 data-i18n="title">ETH â QL1 Bridge</h1>
     <div class="hbtns">
       <select class="chipbtn" id="langSel" onchange="onLangChange(this.value)" aria-label="Language"></select>
       <button class="chipbtn" id="themeBtn" onclick="toggleTheme()">🌙</button>
-      <button class="chipbtn" id="connectBtn" onclick="onConnectClick()" data-i18n="connect">接続する</button>
+      <button class="chipbtn" id="connectBtn" onclick="onConnectClick()" data-i18n="connect">Connect</button>
     </div>
   </header>
 
-  <div class="badge" data-i18n="badgeNotOpen">未開通（フォーク前提・未デプロイ）</div>
-  <div class="sub" data-i18n="subtitle">Ethereum と QL1 のあいだで9銘柄を運ぶ双方向ブリッジです。払い出しは自動で、運営は介在しません。フォークと同時に開通する前提の設計です。</div>
+  <div class="badge" data-i18n="badgeNotOpen">Not open yet (fork-based, not deployed)</div>
+  <div class="sub" data-i18n="subtitle">A two-way bridge for 9 tokens between Ethereum and QL1. Payouts are automatic; no operator is involved. Designed to open together with the hard fork.</div>
 
   <div class="routechips" id="routeChips"></div>
 
   <div class="flowtabs">
-    <button id="ftF" class="on" onclick="setFlow('F')"><img src="assets/eth-logo.png" alt=""><span data-i18n="tabToQl1">QL1 へ送る</span></button>
-    <button id="ftB" onclick="setFlow('B')"><img src="assets/ql1-logo.png" alt=""><span data-i18n="tabToEth">ETH へ戻す</span></button>
-    <button id="ftC" onclick="setFlow('C')"><span data-i18n="tabClaim">請求</span></button>
+    <button id="ftF" class="on" onclick="setFlow('F')"><img src="assets/eth-logo.png" alt=""><span data-i18n="tabToQl1">Bridge to QL1</span></button>
+    <button id="ftB" onclick="setFlow('B')"><img src="assets/ql1-logo.png" alt=""><span data-i18n="tabToEth">Return to ETH</span></button>
+    <button id="ftC" onclick="setFlow('C')"><span data-i18n="tabClaim">Claim</span></button>
   </div>
 
   <!-- 送る（ETH → QL1） -->
   <div id="flowF">
     <div class="card">
-      <h2 data-i18n="reserveTitle">リザーブと上限</h2>
-      <div class="row"><span id="resQLabel">QL1 側リザーブ</span><b id="resQ">—</b></div>
-      <div class="row"><span data-i18n="capMax">1回上限</span><b id="capMaxV">—</b></div>
-      <div class="row"><span data-i18n="capMin">最小額</span><b id="capMinV">—</b></div>
-      <div class="row"><span data-i18n="fee">手数料</span><b>0%</b></div>
-      <div class="muted" data-i18n="reserveNote">金庫が未デプロイのため、残高はまだ読めません。デプロイ後は実残高をオンチェーンから読み取って表示します。開通時の在庫はフォークの合意で金庫に配分される想定です。在庫が不足している方向の払い出しは、在庫が貯まるまで待つ形になります。</div>
+      <h2 data-i18n="reserveTitle">Reserves & limits</h2>
+      <div class="row"><span id="resQLabel">QL1 reserve (qUSDT)</span><b id="resQ">—</b></div>
+      <div class="row"><span data-i18n="capMax">Per-tx cap</span><b id="capMaxV">—</b></div>
+      <div class="row"><span data-i18n="capMin">Minimum</span><b id="capMinV">—</b></div>
+      <div class="row"><span data-i18n="fee">Fee</span><b>0%</b></div>
+      <div class="muted" data-i18n="reserveNote">The vaults are not deployed yet, so balances cannot be read. After deployment, live balances are read from chain. The opening reserve is expected to be allocated to the vault by fork agreement. Payouts in a direction with insufficient reserve wait until the reserve refills.</div>
     </div>
     <div class="card">
-      <h2 id="sendTitle">Ethereum から QL1 へ</h2>
+      <h2 id="sendTitle">Ethereum to QL1 (USDT)</h2>
       <div class="sentence" id="sentenceF"></div>
       <input class="amt" id="amountF" type="text" inputmode="decimal" placeholder="0.0" oninput="renderSentences()">
       <div class="muted" id="amtNoteF"></div>
-      <button class="cta" id="ctaF" disabled data-i18n="ctaNotOpen">金庫デプロイ後に有効になります</button>
+      <button class="cta" id="ctaF" disabled data-i18n="ctaNotOpen">Available after the vaults are deployed</button>
       <div class="muted" id="netNoteF"></div>
     </div>
   </div>
@@ -151,19 +150,19 @@
   <!-- 戻す（QL1 → ETH） -->
   <div id="flowB" class="hidden">
     <div class="card">
-      <h2 data-i18n="reserveTitle2">リザーブと上限</h2>
-      <div class="row"><span id="resELabel">ETH 側リザーブ</span><b id="resE">—</b></div>
-      <div class="row"><span data-i18n="capMax2">1回上限</span><b id="capMaxV2">—</b></div>
-      <div class="row"><span data-i18n="capMin2">最小額</span><b id="capMinV2">—</b></div>
-      <div class="row"><span data-i18n="fee2">手数料</span><b>0%</b></div>
-      <div class="muted" data-i18n="reserveNote2">金庫が未デプロイのため、残高はまだ読めません。デプロイ後は実残高をオンチェーンから読み取って表示します。開通時の在庫はフォークの合意で金庫に配分される想定です。在庫が不足している方向の払い出しは、在庫が貯まるまで待つ形になります。</div>
+      <h2 data-i18n="reserveTitle2">Reserves & limits</h2>
+      <div class="row"><span id="resELabel">ETH reserve (USDT)</span><b id="resE">—</b></div>
+      <div class="row"><span data-i18n="capMax2">Per-tx cap</span><b id="capMaxV2">—</b></div>
+      <div class="row"><span data-i18n="capMin2">Minimum</span><b id="capMinV2">—</b></div>
+      <div class="row"><span data-i18n="fee2">Fee</span><b>0%</b></div>
+      <div class="muted" data-i18n="reserveNote2">The vaults are not deployed yet, so balances cannot be read. After deployment, live balances are read from chain. The opening reserve is expected to be allocated to the vault by fork agreement. Payouts in a direction with insufficient reserve wait until the reserve refills.</div>
     </div>
     <div class="card">
-      <h2 id="returnTitle">QL1 から Ethereum へ戻す</h2>
+      <h2 id="returnTitle">QL1 back to Ethereum (USDT)</h2>
       <div class="sentence" id="sentenceB"></div>
       <input class="amt" id="amountB" type="text" inputmode="decimal" placeholder="0.0" oninput="renderSentences()">
       <div class="muted" id="amtNoteB"></div>
-      <button class="cta" id="ctaB" disabled data-i18n="ctaMove">戻す</button>
+      <button class="cta" id="ctaB" disabled data-i18n="ctaMove">Move back</button>
       <div class="muted" id="netNoteB"></div>
     </div>
   </div>
@@ -171,21 +170,21 @@
   <!-- 請求（Claim） -->
   <div id="flowC" class="hidden">
     <div class="card">
-      <h2 data-i18n="claimTitle">受け取り待ちの額</h2>
-      <div class="muted" data-i18n="claimDesc">入金が証明されると、受け側の金庫が自動で払い出します。在庫不足で払い出せなかった分はここに残り、在庫が貯まれば受け取れます。</div>
-      <div class="row" style="margin-top:8px"><span id="claimQLabel">QL1 で受け取れる額</span><b><span id="claimQ">—</span><span class="waittag hidden" id="waitQ" data-i18n="waitTag">在庫待ち</span></b></div>
-      <button class="cta" id="claimBtnQ" disabled data-i18n="ctaClaimQ">QL1 で受け取る</button>
-      <div class="row" style="margin-top:14px"><span id="claimELabel">ETH で受け取れる額</span><b><span id="claimE">—</span><span class="waittag hidden" id="waitE" data-i18n="waitTag2">在庫待ち</span></b></div>
-      <button class="cta" id="claimBtnE" disabled data-i18n="ctaClaimE">ETH で受け取る</button>
-      <div class="muted" style="margin-top:10px" data-i18n="claimNote">「在庫待ち」の間は、その方向のリザーブが不足しています。リザーブが貯まれば受け取れるようになります。受け取り待ちの額そのものは消えません。</div>
+      <h2 data-i18n="claimTitle">Amounts awaiting payout</h2>
+      <div class="muted" data-i18n="claimDesc">Once your deposit is proven, the receiving vault pays out automatically. Amounts that could not be paid due to insufficient reserve stay here and become claimable once the reserve refills.</div>
+      <div class="row" style="margin-top:8px"><span id="claimQLabel">Receivable on QL1 (qUSDT)</span><b><span id="claimQ">—</span><span class="waittag hidden" id="waitQ" data-i18n="waitTag">Waiting for reserve</span></b></div>
+      <button class="cta" id="claimBtnQ" disabled data-i18n="ctaClaimQ">Receive on QL1</button>
+      <div class="row" style="margin-top:14px"><span id="claimELabel">Receivable on ETH (USDT)</span><b><span id="claimE">—</span><span class="waittag hidden" id="waitE" data-i18n="waitTag2">Waiting for reserve</span></b></div>
+      <button class="cta" id="claimBtnE" disabled data-i18n="ctaClaimE">Receive on ETH</button>
+      <div class="muted" style="margin-top:10px" data-i18n="claimNote">While 'Waiting for reserve' is shown, that direction's reserve is insufficient. Your amount does not disappear; it becomes receivable once the reserve refills.</div>
     </div>
     <div class="card">
-      <h2 data-i18n="flowTitle">流れ</h2>
+      <h2 data-i18n="flowTitle">How it works</h2>
       <ol class="flow">
-        <li data-i18n="flow1">送り側の金庫へ入金する（誰でも可、許可は不要）</li>
-        <li data-i18n="flow2">入金の証明が反対側へ届く（誰でも配送できる）</li>
-        <li data-i18n="flow3">受け側の金庫が証明を検証する</li>
-        <li data-i18n="flow4">自動で払い出される。在庫不足だった分はこの「請求」タブで受け取る</li>
+        <li data-i18n="flow1">Deposit into the vault on the sending side (open to anyone, no permission needed)</li>
+        <li data-i18n="flow2">Proof of the deposit is delivered to the other side (anyone can deliver it)</li>
+        <li data-i18n="flow3">The receiving vault verifies the proof</li>
+        <li data-i18n="flow4">Paid out automatically. Anything held back by insufficient reserve can be received from this Claim tab</li>
       </ol>
     </div>
   </div>
@@ -195,18 +194,18 @@
     <div class="muted" id="routeNoteBody"></div>
   </div>
 
-  <div class="warnbox" data-i18n="warnMain">払い出しは自動で、運営は介在しません。証明の検証はフォーク側のバリデータ集合に依存します（チェーン自体への信頼と同等）。現行チェーンでは qUSDT などの管理権限（ブラックリスト等）が旧開発側のアドレスに残りますが、フォークの合意で中立化する想定です。</div>
+  <div class="warnbox" data-i18n="warnMain">Payouts are automatic; no operator is involved. Proof verification relies on the fork's validator set (the same trust as the chain itself). On the current chain, admin rights over tokens such as qUSDT (blacklist etc.) remain with the old developer's address; the fork agreement is expected to neutralize them.</div>
 
-  <div class="muted" style="margin-top:14px" data-i18n="footerNote">このページは開通前の案内です。送金はまだできません。対象外：QOM、KET、O。</div>
+  <div class="muted" style="margin-top:14px" data-i18n="footerNote">This page is a pre-launch notice. Transfers are not possible yet. Not covered: QOM, KET, O.</div>
 </div>
 
 <dialog id="acctDialog">
-  <h2 style="margin:0 0 4px;font-size:16px" data-i18n="acctTitle">接続中のウォレット</h2>
+  <h2 style="margin:0 0 4px;font-size:16px" data-i18n="acctTitle">Connected wallet</h2>
   <div class="addr" id="acctAddr"></div>
   <div class="muted" id="acctChain"></div>
   <div class="dlgbtns" style="margin-top:14px">
-    <button onclick="document.getElementById('acctDialog').close()" data-i18n="close">閉じる</button>
-    <button class="danger" onclick="disconnectWallet()" data-i18n="disconnect">接続を解除</button>
+    <button onclick="document.getElementById('acctDialog').close()" data-i18n="close">Close</button>
+    <button class="danger" onclick="disconnectWallet()" data-i18n="disconnect">Disconnect</button>
   </div>
 </dialog>
 
@@ -991,6 +990,9 @@ function applyLang(){
   if (sel && sel.value !== lang) sel.value = lang;
   document.documentElement.lang = lang;
   document.documentElement.dir = RTL_LANGS.indexOf(lang) >= 0 ? "rtl" : "ltr";
+  if (I18N[lang].title) document.title = I18N[lang].title;
+  const bj = document.getElementById("bannerJa"), be = document.getElementById("bannerEn");
+  if (bj && be) { bj.style.display = lang === "ja" ? "block" : "none"; be.style.display = lang === "ja" ? "none" : "block"; }
   renderRoute(); updateNetNotes();
 }
 function onLangChange(v){
