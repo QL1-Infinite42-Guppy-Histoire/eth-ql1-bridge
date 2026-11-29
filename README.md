@@ -26,18 +26,26 @@ The design was fixed on 2026-11-28 as a fully decentralized form:
   are temporarily short, the unpaid amount stays recorded and claimable
   by anyone after the reserve refills.
 
-## Build progress (as of 2026-11-29)
+## Build progress (as of 2026-11-30)
 
 - **Stage 1 — done.** A vault that records every deposit in contract
   storage (so it can be proven), plus an EIP-1186 storage-proof
   verifier. Tested locally end to end: deposit → proof → payout, with
   tampered amounts, replays, and unfinalized roots all rejected.
-- **Stage 2 — in progress.** The QL1 → Ethereum light client. QL1
-  consensus verification was reproduced off-chain against real chain
-  data, and on 2026-11-29 the first real zero-knowledge proof of a QL1
-  validator-set transition was generated and verified. Remaining:
-  expose the state root as a public input of the proof, wrap the proof
-  to Groth16, generate the on-chain verifier contract, and connect it.
+- **Stage 2 — in progress, core complete.** The QL1 → Ethereum light
+  client. QL1 consensus verification was reproduced off-chain against
+  real chain data; a zero-knowledge proof of a real QL1 header
+  transition (height 13,698,809 → 13,698,810) was generated, wrapped
+  to a BN254 PLONK proof, and verified on-chain by the generated
+  verifier contract connected to the light-client contract: the
+  client's finalized state root advanced to the real QL1 app hash.
+  Local test suite passes 10/10 with no mocks — tampered outputs and
+  proof replays are rejected — and one light-client step costs
+  412,011 gas, well inside QL1's block limit. Currently in progress:
+  the skip path (jump many blocks in one proof) — its circuit wiring
+  is done and its proof has been generated and verified off-chain;
+  the on-chain wrap is being produced now. After that, Stage 2 is
+  complete.
 - **Stage 3 — not started.** The Ethereum → QL1 light client.
 - **Stage 4 — not started.** An end-to-end round-trip replay test using
   real data from both chains.
