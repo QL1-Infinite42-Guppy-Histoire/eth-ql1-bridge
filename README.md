@@ -28,41 +28,41 @@ The design was fixed on 2026-11-28 as a fully decentralized form:
 
 ## Design target
 
-Within the frame above, this project aims at the strongest form of
-this design:
+The frame above is fixed. On 2026-11-30 the project adopted a
+guiding principle for everything beyond it — "the aesthetics of
+the unfinished": do not wait for perfection; place the bridge
+in its verified form.
 
-- **QL1 → Ethereum: recursive proof aggregation.** Signature
-  verification is split into fixed-size chunks, proven in parallel
-  and aggregated recursively into a single constant-size proof.
-  Aggregation stops once more than two-thirds of the voting power
-  has been proven, so the proving cost is proportional to the
-  actual validator set — not to a compiled-in maximum. There is
-  no circuit-level cap on the validator-set size: the bridge can
-  never become the bottleneck for the chain's own
-  decentralization, and the on-chain verification cost stays the
-  same regardless of set size.
-- **Ethereum → QL1: a dedicated circuit** for sync-committee
-  verification, replacing the general-purpose zkVM program used
-  in Stage 3, so this direction is also proven as fast and
-  lightly as the design allows. (SP1 remains the working
-  Stage 3 engine and the fallback until the dedicated circuit
-  is ready.)
-- **Operation by permissionless provers.** Proof submission is
-  already open to anyone; the operating form is multiple
-  independent provers, so no single prover stopping can halt
-  the bridge.
-- **Finishing:** an independent professional audit, a public bug
-  bounty, and public monitoring of light-client freshness.
+- **Ethereum → QL1: SP1 is the adopted form.** The Stage 3
+  SP1-based light client, verified end to end with real proofs,
+  is the form the trial runs on. A dedicated gnark circuit for
+  this direction was designed and built through several
+  milestones (see the progress notes below); that work is
+  preserved in the project as a future option only. It is not
+  in active development, and adopting it would be a separate
+  future decision.
+- **QL1 → Ethereum: the verified Stage 2 circuits.** The trial
+  runs on the fixed-size (cap-16) step/skip circuits verified
+  in Stage 2. A recursive proof aggregation engine — signature
+  verification split into chunks and aggregated recursively
+  into a single proof, removing the circuit-level cap on
+  validator-set size — was designed, and its first milestone
+  was implemented locally; it is likewise preserved as a
+  future option, not in active development.
+- **Operation by permissionless provers, with no prover
+  rewards.** Proof submission is open to anyone. By design
+  there is no reward pool and no prover fee mechanism:
+  proving runs on self-proving — people who want their own
+  transfers delivered prove them — plus goodwill. If the
+  provers stop, the bridge pauses; it cannot be harmed, and
+  anyone can resume proving at any later time.
+- **Finishing:** an independent professional audit, a public
+  bug bounty, and public monitoring of light-client freshness
+  remain the finishing steps before any public operation.
 
-The Stage 2 and Stage 3 implementations built so far are the
-fixed-size and zkVM versions described below. Of the target
-items, the aggregation engine is in development; for the
-Direction B dedicated circuit, the design has been adopted and
-its first build milestones have been measured (see below); the
-remaining target items, including the professional audit and
-the bug bounty, are not yet built or not yet done. The trust
-model does not change in any version: verification rests only
-on the source chain's consensus and the proof mathematics.
+The trust model does not change in any version: verification
+rests only on the source chain's consensus and the proof
+mathematics.
 
 ## Build progress (as of 2026-11-30)
 
@@ -110,33 +110,46 @@ on the source chain's consensus and the proof mathematics.
   regression suite covering the fixes, test_fixes 18/18. A
   self-audit is not a substitute for an independent professional
   audit. A limited trial run using only the developers' own funds
-  is in preparation; the bridge is still not deployed, not live,
-  and no transfers are possible.
-- **Design-target progress (2026-11-30).** Direction A recursive
-  aggregation: in development — the local first milestone is
-  implemented, and the first proof over real chain data is
-  pending a rented proving session. Direction B dedicated
-  circuit: the gnark design (with two-tier committee
-  registration) has been adopted. In the M0 spike, the BLS
-  verification core measured about 1.98M R1CS on real data,
-  against a design gate of about 8M (25%). The full update
-  circuit (M1) is built, and every component was verified
-  satisfiable on real fixture data, with its public values
-  byte-identical to the SP1 Stage 3 output. Correction: the M1
-  circuit measured about 21.8M R1CS in total, about 2.56× the
-  ~8.5M projection, because in-circuit SHA-256 is the dominant
-  cost (465 compressions). At that original size, proving would
-  have been in the 64–128 GB / about 8–16 minute class
-  (estimates). The lookup-optimized SHA-256 recovery is now
-  complete: the gadget measured about 13,602 constraints per
-  compression, about 2.51× cheaper than the standard library's
-  ~34.1k, although the ≤10k-per-compression target was missed.
-  With it, the update circuit total is now about 12.75M R1CS
-  (degree class 2^23), back in the design's proving class
-  (estimated at 32–64 GB and a few minutes per proof). M2, the
-  committee registration circuit, is now in progress and is
-  estimated at about 29.3M R1CS. The update circuit's first
-  full end-to-end proof still awaits a rented proving session.
+  was decided the same day; the bridge is still not deployed,
+  not live, and no transfers are possible.
+- **Form adopted (2026-11-30).** Under the principle above,
+  SP1 is the adopted form for Ethereum → QL1, and the trial
+  runs on the verified cap-16 circuits for QL1 → Ethereum.
+  The dedicated-circuit and aggregation work is preserved,
+  not in progress. For the record: the Direction B gnark
+  design (with two-tier committee registration) measured its
+  BLS verification core at about 1.98M R1CS on real data in
+  the M0 spike, against a design gate of about 8M (25%); the
+  full update circuit (M1) was built and verified satisfiable
+  on real fixture data, with public values byte-identical to
+  the SP1 Stage 3 output, but measured about 21.8M R1CS in
+  total — about 2.56× the ~8.5M projection, because in-circuit
+  SHA-256 is the dominant cost (465 compressions). A
+  lookup-optimized SHA-256 gadget (about 13,602 constraints
+  per compression, about 2.51× cheaper than the standard
+  library's ~34.1k, although the ≤10k-per-compression target
+  was missed) brought the update circuit to about 12.75M
+  R1CS, and the M2 committee registration circuit was built
+  and measured at about 30.18M R1CS. Its first full
+  end-to-end proof was not run. Direction A recursive
+  aggregation reached its first local milestone (chunk
+  circuits over real chain data); its first chunk proof was
+  not run either. Both are future options only.
+- **Pre-deployment preparation — complete (2026-11-30).**
+  EthLightClient was restored to the exact SP1 form
+  (4,792 bytes) that the self-audit and the project documents
+  cover; all 9 deployment artifacts now match the adopted
+  form, the audited form, and the documentation. The full
+  local test suites were re-run against this exact set, all
+  green with no mocks and real proofs: round-trip replay
+  21/21, vault 8/8, Direction A light client 15/15,
+  Direction B light client 11/11, audit-fix regression suite
+  18/18. Checkpoints for both chains are re-fetched and
+  cross-verified at deploy time. The next step is deployment:
+  41 transactions signed from the user's own wallet,
+  following the prepared runbook, to start tomorrow or
+  later. It has not happened yet — the bridge is still not
+  deployed, not live, and no transfers are possible.
 
 The contracts and circuits are developed alongside this frontend and are
 not yet published in this repository.
@@ -150,4 +163,5 @@ not yet published in this repository.
 - 20 languages, English by default.
 
 Developed by the community. Not an official product of any chain team.
-Deployment is a separate decision and has not been made.
+Deployment is the user's own act, signed from their own wallet,
+and has not happened yet.
