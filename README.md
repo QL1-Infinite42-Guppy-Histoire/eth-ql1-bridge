@@ -43,7 +43,15 @@ The design was fixed on 2026-11-28 as a fully decentralized form:
   suite passes 15/15 with no mocks — tampered outputs and proof
   replays are rejected — and one light-client update costs about
   412,000 gas, well inside QL1's block limit.
-- **Stage 3 — not started.** The Ethereum → QL1 light client.
+- **Stage 3 — in progress.** The Ethereum → QL1 light client,
+  SP1-based. Local preparation is complete: the SP1 verifier has been
+  recompiled for QL1's pre-Shanghai EVM and its deployment proven on
+  both chains, real finalized-checkpoint fixtures have been fetched
+  and cross-checked against the chain, the QL1-side light-client
+  contract passes a smoke test against the real finalized state root,
+  and the proving inputs are prepared. What remains is the first
+  proving run on rented hardware and the on-chain verification of a
+  real proof.
 - **Stage 4 — not started.** An end-to-end round-trip replay test using
   real data from both chains.
 
