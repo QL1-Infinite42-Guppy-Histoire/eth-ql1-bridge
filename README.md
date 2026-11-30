@@ -28,10 +28,14 @@ The design was fixed on 2026-11-28 as a fully decentralized form:
 
 ## Design target
 
-The frame above is fixed. On 2026-11-30 the project adopted a
-guiding principle for everything beyond it — "the aesthetics of
-the unfinished": do not wait for perfection; place the bridge
-in its verified form.
+The frame above is fixed. One deliberate incompleteness is
+accepted from the start — "the aesthetics of the unfinished":
+the bridge is placed without a prover-economics layer. There
+is no prover reward mechanism, and none will be designed;
+proving runs on self-proving plus goodwill (see the operation
+bullet below). This principle applies to that element only —
+it does not extend to placing a capped or unfinished
+verification engine as the final form.
 
 - **Ethereum → QL1: SP1 is the adopted form.** The Stage 3
   SP1-based light client, verified end to end with real proofs,
@@ -41,14 +45,16 @@ in its verified form.
   preserved in the project as a future option only. It is not
   in active development, and adopting it would be a separate
   future decision.
-- **QL1 → Ethereum: the verified Stage 2 circuits.** The trial
-  runs on the fixed-size (cap-16) step/skip circuits verified
-  in Stage 2. A recursive proof aggregation engine — signature
+- **QL1 → Ethereum: recursive proof aggregation is the main
+  line.** A recursive aggregation engine — signature
   verification split into chunks and aggregated recursively
   into a single proof, removing the circuit-level cap on
-  validator-set size — was designed, and its first milestone
-  was implemented locally; it is likewise preserved as a
-  future option, not in active development.
+  validator-set size — is in active development, and the
+  trial start waits for it: deployment and renouncement
+  happen on the aggregation engine once it is built and
+  proven. The fixed-size (cap-16) step/skip circuits verified
+  in Stage 2 remain verified, but they are not the
+  deployment form.
 - **Operation by permissionless provers, with no prover
   rewards.** Proof submission is open to anyone. By design
   there is no reward pool and no prover fee mechanism:
@@ -112,11 +118,11 @@ mathematics.
   audit. A limited trial run using only the developers' own funds
   was decided the same day; the bridge is still not deployed,
   not live, and no transfers are possible.
-- **Form adopted (2026-11-30).** Under the principle above,
-  SP1 is the adopted form for Ethereum → QL1, and the trial
-  runs on the verified cap-16 circuits for QL1 → Ethereum.
-  The dedicated-circuit and aggregation work is preserved,
-  not in progress. For the record: the Direction B gnark
+- **Form adopted (2026-11-30).** SP1 is the adopted form for
+  Ethereum → QL1. For QL1 → Ethereum, recursive aggregation
+  is the main line and the trial waits for it (decided
+  2026-11-30); the dedicated-circuit work is preserved, not
+  in progress. For the record: the Direction B gnark
   design (with two-tier committee registration) measured its
   BLS verification core at about 1.98M R1CS on real data in
   the M0 spike, against a design gate of about 8M (25%); the
@@ -131,25 +137,32 @@ mathematics.
   was missed) brought the update circuit to about 12.75M
   R1CS, and the M2 committee registration circuit was built
   and measured at about 30.18M R1CS. Its first full
-  end-to-end proof was not run. Direction A recursive
-  aggregation reached its first local milestone (chunk
-  circuits over real chain data); its first chunk proof was
-  not run either. Both are future options only.
+  end-to-end proof was not run; the gnark circuit remains a
+  future option only. Direction A recursive aggregation
+  reached its first local milestone (chunk circuits over
+  real chain data); its first chunk proof — the M1 proving
+  confirmation on a rented server — is the next step,
+  followed by milestones M2–M5.
 - **Pre-deployment preparation — complete (2026-11-30).**
   EthLightClient was restored to the exact SP1 form
   (4,792 bytes) that the self-audit and the project documents
-  cover; all 9 deployment artifacts now match the adopted
-  form, the audited form, and the documentation. The full
+  cover; the Direction B deployment artifacts match the
+  adopted form, the audited form, and the documentation. The
+  Direction A verifier artifacts are the verified cap-16
+  pair for now and will be replaced by the aggregation
+  verifiers when that engine completes. The full
   local test suites were re-run against this exact set, all
   green with no mocks and real proofs: round-trip replay
   21/21, vault 8/8, Direction A light client 15/15,
   Direction B light client 11/11, audit-fix regression suite
   18/18. Checkpoints for both chains are re-fetched and
-  cross-verified at deploy time. The next step is deployment:
-  41 transactions signed from the user's own wallet,
-  following the prepared runbook, to start tomorrow or
-  later. It has not happened yet — the bridge is still not
-  deployed, not live, and no transfers are possible.
+  cross-verified at deploy time. The next step is completing
+  the Direction A aggregation engine (the M1 proving
+  confirmation on a rented server, then M2–M5); deployment
+  signing — 41 transactions from the user's own wallet,
+  following the prepared runbook — comes after that. It has
+  not happened yet — the bridge is still not deployed, not
+  live, and no transfers are possible.
 
 The contracts and circuits are developed alongside this frontend and are
 not yet published in this repository.
