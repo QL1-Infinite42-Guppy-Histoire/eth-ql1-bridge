@@ -44,7 +44,9 @@ this design:
 - **Ethereum → QL1: a dedicated circuit** for sync-committee
   verification, replacing the general-purpose zkVM program used
   in Stage 3, so this direction is also proven as fast and
-  lightly as the design allows.
+  lightly as the design allows. (SP1 remains the working
+  Stage 3 engine and the fallback until the dedicated circuit
+  is ready.)
 - **Operation by permissionless provers.** Proof submission is
   already open to anyone; the operating form is multiple
   independent provers, so no single prover stopping can halt
@@ -54,10 +56,13 @@ this design:
 
 The Stage 2 and Stage 3 implementations built so far are the
 fixed-size and zkVM versions described below. Of the target
-items, the aggregation engine is in development and the rest is
-not yet built. The trust model does not change in any version:
-verification rests only on the source chain's consensus and the
-proof mathematics.
+items, the aggregation engine is in development; for the
+Direction B dedicated circuit, the design has been adopted and
+its first build milestones have been measured (see below); the
+remaining target items, including the professional audit and
+the bug bounty, are not yet built or not yet done. The trust
+model does not change in any version: verification rests only
+on the source chain's consensus and the proof mathematics.
 
 ## Build progress (as of 2026-11-30)
 
@@ -107,6 +112,24 @@ proof mathematics.
   audit. A limited trial run using only the developers' own funds
   is in preparation; the bridge is still not deployed, not live,
   and no transfers are possible.
+- **Design-target progress (2026-11-30).** Direction A recursive
+  aggregation: in development — the local first milestone is
+  implemented, and the first proof over real chain data is
+  pending a rented proving session. Direction B dedicated
+  circuit: the gnark design (with two-tier committee
+  registration) has been adopted. In the M0 spike, the BLS
+  verification core measured about 1.98M R1CS on real data,
+  against a design gate of about 8M (25%). The full update
+  circuit (M1) is built, and every component was verified
+  satisfiable on real fixture data, with its public values
+  byte-identical to the SP1 Stage 3 output. Correction: the M1
+  circuit measured about 21.8M R1CS in total, about 2.56× the
+  ~8.5M projection, because in-circuit SHA-256 is the dominant
+  cost (465 compressions). At the measured size, proving would
+  be in the 64–128 GB / about 8–16 minute class (estimates).
+  Recovery work on a lookup-optimized SHA-256 gadget,
+  targeting a return to about 8.2–12.8M R1CS, is in progress,
+  and M2 (the committee registration circuit) waits on it.
 
 The contracts and circuits are developed alongside this frontend and are
 not yet published in this repository.
