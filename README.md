@@ -26,6 +26,27 @@ The design was fixed on 2026-11-28 as a fully decentralized form:
   are temporarily short, the unpaid amount stays recorded and claimable
   by anyone after the reserve refills.
 
+## Proving target
+
+Within the frame above, the proving layer for the QL1 → Ethereum
+direction is aimed at a **recursive proof aggregation** design:
+
+- Signature verification is split into fixed-size chunks, proven in
+  parallel and aggregated recursively into a single constant-size
+  proof.
+- Aggregation stops once more than two-thirds of the voting power
+  has been proven, so the proving cost is proportional to the
+  actual validator set — not to a compiled-in maximum.
+- There is no circuit-level cap on the validator-set size: the
+  bridge can never become the bottleneck for the chain's own
+  decentralization, and the on-chain verification cost stays the
+  same regardless of set size.
+
+The Stage 2 circuits built so far are fixed-size; replacing them
+with the aggregation design is a goal, not yet built. The trust
+model does not change either way: verification rests only on the
+source chain's consensus and the proof mathematics.
+
 ## Build progress (as of 2026-11-30)
 
 - **Stage 1 — done.** A vault that records every deposit in contract
