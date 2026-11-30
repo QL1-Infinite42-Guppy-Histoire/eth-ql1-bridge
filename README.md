@@ -125,11 +125,18 @@ on the source chain's consensus and the proof mathematics.
   byte-identical to the SP1 Stage 3 output. Correction: the M1
   circuit measured about 21.8M R1CS in total, about 2.56× the
   ~8.5M projection, because in-circuit SHA-256 is the dominant
-  cost (465 compressions). At the measured size, proving would
-  be in the 64–128 GB / about 8–16 minute class (estimates).
-  Recovery work on a lookup-optimized SHA-256 gadget,
-  targeting a return to about 8.2–12.8M R1CS, is in progress,
-  and M2 (the committee registration circuit) waits on it.
+  cost (465 compressions). At that original size, proving would
+  have been in the 64–128 GB / about 8–16 minute class
+  (estimates). The lookup-optimized SHA-256 recovery is now
+  complete: the gadget measured about 13,602 constraints per
+  compression, about 2.51× cheaper than the standard library's
+  ~34.1k, although the ≤10k-per-compression target was missed.
+  With it, the update circuit total is now about 12.75M R1CS
+  (degree class 2^23), back in the design's proving class
+  (estimated at 32–64 GB and a few minutes per proof). M2, the
+  committee registration circuit, is now in progress and is
+  estimated at about 29.3M R1CS. The update circuit's first
+  full end-to-end proof still awaits a rented proving session.
 
 The contracts and circuits are developed alongside this frontend and are
 not yet published in this repository.
