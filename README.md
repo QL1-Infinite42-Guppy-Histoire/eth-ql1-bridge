@@ -54,8 +54,16 @@ The design was fixed on 2026-11-28 as a fully decentralized form:
   and one update costs 343,520 gas, well inside QL1's block limit.
   Both directions of the bridge now have a locally verified
   light client.
-- **Stage 4 — not started.** An end-to-end round-trip replay test using
-  real data from both chains.
+- **Stage 4 — done.** An end-to-end round-trip replay test: both
+  light clients were wired into the vaults as their state oracles,
+  advanced with the real proofs from Stages 2 and 3, and deposits
+  were paid out on the other side against real EIP-1186 storage
+  proofs. Local test suite passes 21/21 with no mocks — tampered
+  amounts, unfinalized heights and replays are rejected, and a
+  payout shortfall is recorded as pending and becomes claimable
+  after the reserve refills. The full design is now built and
+  locally verified in both directions. Deployment remains a
+  separate decision that has not been made.
 
 The contracts and circuits are developed alongside this frontend and are
 not yet published in this repository.
