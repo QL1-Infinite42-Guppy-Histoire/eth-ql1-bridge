@@ -26,26 +26,38 @@ The design was fixed on 2026-11-28 as a fully decentralized form:
   are temporarily short, the unpaid amount stays recorded and claimable
   by anyone after the reserve refills.
 
-## Proving target
+## Design target
 
-Within the frame above, the proving layer for the QL1 → Ethereum
-direction is aimed at a **recursive proof aggregation** design:
+Within the frame above, this project aims at the strongest form of
+this design:
 
-- Signature verification is split into fixed-size chunks, proven in
-  parallel and aggregated recursively into a single constant-size
-  proof.
-- Aggregation stops once more than two-thirds of the voting power
+- **QL1 → Ethereum: recursive proof aggregation.** Signature
+  verification is split into fixed-size chunks, proven in parallel
+  and aggregated recursively into a single constant-size proof.
+  Aggregation stops once more than two-thirds of the voting power
   has been proven, so the proving cost is proportional to the
-  actual validator set — not to a compiled-in maximum.
-- There is no circuit-level cap on the validator-set size: the
-  bridge can never become the bottleneck for the chain's own
+  actual validator set — not to a compiled-in maximum. There is
+  no circuit-level cap on the validator-set size: the bridge can
+  never become the bottleneck for the chain's own
   decentralization, and the on-chain verification cost stays the
   same regardless of set size.
+- **Ethereum → QL1: a dedicated circuit** for sync-committee
+  verification, replacing the general-purpose zkVM program used
+  in Stage 3, so this direction is also proven as fast and
+  lightly as the design allows.
+- **Operation by permissionless provers.** Proof submission is
+  already open to anyone; the operating form is multiple
+  independent provers, so no single prover stopping can halt
+  the bridge.
+- **Finishing:** an independent professional audit, a public bug
+  bounty, and public monitoring of light-client freshness.
 
-The Stage 2 circuits built so far are fixed-size; replacing them
-with the aggregation design is a goal, not yet built. The trust
-model does not change either way: verification rests only on the
-source chain's consensus and the proof mathematics.
+The Stage 2 and Stage 3 implementations built so far are the
+fixed-size and zkVM versions described below. Of the target
+items, the aggregation engine is in development and the rest is
+not yet built. The trust model does not change in any version:
+verification rests only on the source chain's consensus and the
+proof mathematics.
 
 ## Build progress (as of 2026-11-30)
 
