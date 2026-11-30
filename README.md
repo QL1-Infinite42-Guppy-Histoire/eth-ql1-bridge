@@ -43,16 +43,17 @@ The design was fixed on 2026-11-28 as a fully decentralized form:
   suite passes 15/15 with no mocks — tampered outputs and proof
   replays are rejected — and one light-client update costs about
   412,000 gas, well inside QL1's block limit.
-- **Stage 3 — in progress.** The Ethereum → QL1 light client,
-  SP1-based. Local preparation is complete: the SP1 verifier has been
-  recompiled for QL1's pre-Shanghai EVM and its deployment proven on
-  both chains, real finalized-checkpoint fixtures have been fetched
-  and cross-checked against the chain, the QL1-side light-client
-  contract passes a smoke test against the real finalized state root,
-  and the proving inputs are prepared. The first proving session is
-  now running on rented hardware (64 GB plus swap); what remains is
-  for that run to produce a real proof and for the proof to be
-  verified on-chain.
+- **Stage 3 — done.** The Ethereum → QL1 light client, SP1-based.
+  The SP1 verifier was recompiled for QL1's pre-Shanghai EVM and its
+  deployment proven on both chains. A real Groth16 proof of a sync
+  committee update was produced on rented hardware (about 26 minutes
+  of proving), and the QL1-side light-client contract accepted it
+  locally: its finalized state root advanced to the real Ethereum
+  state root at block 26,524,568. Local test suite passes 11/11 with
+  no mocks — tampered public values and proof replays are rejected —
+  and one update costs 343,520 gas, well inside QL1's block limit.
+  Both directions of the bridge now have a locally verified
+  light client.
 - **Stage 4 — not started.** An end-to-end round-trip replay test using
   real data from both chains.
 
