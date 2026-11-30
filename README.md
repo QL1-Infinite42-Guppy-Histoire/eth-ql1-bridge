@@ -49,9 +49,10 @@ The design was fixed on 2026-11-28 as a fully decentralized form:
   both chains, real finalized-checkpoint fixtures have been fetched
   and cross-checked against the chain, the QL1-side light-client
   contract passes a smoke test against the real finalized state root,
-  and the proving inputs are prepared. What remains is the first
-  proving run on rented hardware and the on-chain verification of a
-  real proof.
+  and the proving inputs are prepared. The first proving session is
+  now running on rented hardware (64 GB plus swap); what remains is
+  for that run to produce a real proof and for the proof to be
+  verified on-chain.
 - **Stage 4 — not started.** An end-to-end round-trip replay test using
   real data from both chains.
 
