@@ -162,7 +162,7 @@
       <div class="sentence" id="sentenceB"></div>
       <input class="amt" id="amountB" type="text" inputmode="decimal" placeholder="0.0" oninput="renderSentences()">
       <div class="muted" id="amtNoteB"></div>
-      <button class="cta" id="ctaB" disabled data-i18n="ctaMove">Move back</button>
+      <button class="cta" id="ctaB" disabled data-i18n="ctaNotOpen">Available after the vaults are deployed</button>
       <div class="muted" id="netNoteB"></div>
     </div>
   </div>
@@ -225,6 +225,11 @@ const ROUTES = [
 const CONFIG = {
   ethVault: null, // デプロイ後に設定。null = 未デプロイ
   ql1Vault: null,
+  // 開通時の配線メモ（監査 C-02/C-03/C-06 対応）: アドレスを設定するだけでは
+  // 送信は有効にならない。送信ハンドラ（approve→deposit）の実装、ctaB の
+  // ラベルを ctaMove に戻すこと、金額入力の disabled 解除、請求ボタンの
+  // messageId 単位の実装（V2 の claim はメッセージ単位で、集計額だけでは
+  // 呼べない）が別途必要。それまでは全 CTA 無効・入力無効が正しい状態。
   ethRpc: "https://ethereum.publicnode.com",
   ql1Rpc: "https://evm-rpc-ql1.foxxone.one",
   chains: { eth: { id: 1, name: "Ethereum" }, ql1: { id: 766, name: "QL1" } },
@@ -1064,11 +1069,13 @@ function renderRoute(){
   document.getElementById("resE").textContent = "—";
   renderSentences();
 }
+// innerHTML へ差し込む前のエスケープ（監査 C-07 対応: 金額欄の自己 XSS 防止）
+const escHtml = s => s.replace(/&/g, "&amp;").replace(/</g, "&lt;").replace(/>/g, "&gt;").replace(/"/g, "&quot;");
 function renderSentences(){
   const r = R();
   const who = account ? shortAddr(account) : t("yourWallet");
-  const aF = document.getElementById("amountF").value || "0.0";
-  const aB = document.getElementById("amountB").value || "0.0";
+  const aF = escHtml(document.getElementById("amountF").value || "0.0");
+  const aB = escHtml(document.getElementById("amountB").value || "0.0");
   document.getElementById("sentenceF").innerHTML =
     t("sentenceF").replace("{amt}", aF).replace("{sym}", r.ethSym).replace("{recv}", r.ql1Sym)
       .replace("{from}", who + " (ETH)").replace("{to}", who + " (QL1)");
@@ -1146,26 +1153,35 @@ async function rpc(url, method, params){
   const j = await r.json(); return j.result;
 }
 function encAddr(a){ return a.replace("0x", "").padStart(64, "0"); }
-async function tokenBalance(rpcUrl, token, holder, dec){
+// 残高は BigInt のまま保持し、表示のときだけ整形する（監査 C-05 対応:
+// Number(BigInt) 変換は 18 桁・大供給トークンで精度が落ち、
+// pending と reserve の比較も誤るため使わない）
+async function tokenBalance(rpcUrl, token, holder){
   const raw = await rpc(rpcUrl, "eth_call", [{ to: token, data: "0x70a08231" + encAddr(holder) }, "latest"]);
-  return Number(BigInt(raw)) / Math.pow(10, dec);
+  return BigInt(raw);
 }
-function fmtAmt(v, sym){
-  return v.toLocaleString(undefined, { maximumFractionDigits: 6 }) + " " + sym;
+function fmtAmt(raw, dec, sym){
+  const base = 10n ** BigInt(dec);
+  const intPart = (raw / base).toString().replace(/\B(?=(\d{3})+(?!\d))/g, ",");
+  const frac = (raw % base).toString().padStart(dec, "0").slice(0, 6).replace(/0+$/, "");
+  return intPart + (frac ? "." + frac : "") + " " + sym;
 }
 async function refreshReserves(){
   const r = R();
   if (CONFIG.ql1Vault) {
-    try { document.getElementById("resQ").textContent = fmtAmt(await tokenBalance(CONFIG.ql1Rpc, r.ql1, CONFIG.ql1Vault, r.dec), r.ql1Sym); } catch(e) {}
+    // 失敗時は古い表示を残さず「—」に戻す（監査 C-04 対応: 黙って握りつぶさない）
+    try { document.getElementById("resQ").textContent = fmtAmt(await tokenBalance(CONFIG.ql1Rpc, r.ql1, CONFIG.ql1Vault), r.dec, r.ql1Sym); }
+    catch(e) { document.getElementById("resQ").textContent = "—"; console.warn("reserve read failed (QL1)", e); }
   }
   if (CONFIG.ethVault) {
-    try { document.getElementById("resE").textContent = fmtAmt(await tokenBalance(CONFIG.ethRpc, r.eth, CONFIG.ethVault, r.dec), r.ethSym); } catch(e) {}
+    try { document.getElementById("resE").textContent = fmtAmt(await tokenBalance(CONFIG.ethRpc, r.eth, CONFIG.ethVault), r.dec, r.ethSym); }
+    catch(e) { document.getElementById("resE").textContent = "—"; console.warn("reserve read failed (ETH)", e); }
   }
 }
-async function readPending(vault, token, rpcUrl, dec){
+async function readPending(vault, token, rpcUrl){
   const data = "0x00886141" + encAddr(token) + encAddr(account); // pendingPayout(address,address)
   const raw = await rpc(rpcUrl, "eth_call", [{ to: vault, data }, "latest"]);
-  return Number(BigInt(raw)) / Math.pow(10, dec);
+  return BigInt(raw);
 }
 async function refreshClaims(){
   const r = R();
@@ -1173,12 +1189,16 @@ async function refreshClaims(){
     const cEl = document.getElementById(claimEl), wEl = document.getElementById(waitEl), bEl = document.getElementById(btnEl);
     if (!account || !vault) { cEl.textContent = "—"; wEl.classList.add("hidden"); bEl.disabled = true; return; }
     try {
-      const pending = await readPending(vault, token, rpcUrl, r.dec);
-      const reserve = await tokenBalance(rpcUrl, token, vault, r.dec);
-      cEl.textContent = fmtAmt(pending, sym);
+      const pending = await readPending(vault, token, rpcUrl);
+      const reserve = await tokenBalance(rpcUrl, token, vault);
+      cEl.textContent = fmtAmt(pending, r.dec, sym);
       const waiting = pending > reserve;
       wEl.classList.toggle("hidden", !waiting);
-      bEl.disabled = waiting || pending <= 0;
+      // 監査 C-02/C-03 対応: 請求ボタンは有効化しない。V2 の claim は
+      // messageId 単位で、この画面は集計額しか持っていないため、押せても
+      // 呼べないボタンを有効に見せるのは誤認のもとになる。金額と在庫待ち
+      // 表示のみが現在の正しい機能（送信・請求ハンドラは開通時に実装）。
+      bEl.disabled = true;
     } catch(e) { cEl.textContent = "—"; bEl.disabled = true; }
   };
   await setSide("claimQ", "waitQ", "claimBtnQ", CONFIG.ql1Vault, r.ql1, CONFIG.ql1Rpc, r.ql1Sym);
@@ -1188,6 +1208,11 @@ buildChips();
 document.getElementById("themeBtn").textContent =
   document.documentElement.dataset.theme === "dark" ? "☀️" : "🌙";
 applyLang();
+// 未開通の間は金額入力も無効にする（監査 C-06 対応: CTA と状態を揃える）
+if (!CONFIG.ethVault || !CONFIG.ql1Vault) {
+  document.getElementById("amountF").disabled = true;
+  document.getElementById("amountB").disabled = true;
+}
 refreshReserves();
 </script>
 </body>

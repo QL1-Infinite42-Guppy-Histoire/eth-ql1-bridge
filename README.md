@@ -63,14 +63,17 @@ The design was fixed on 2026-11-28 as a fully decentralized form:
   payout shortfall is recorded as pending and becomes claimable
   after the reserve refills. The full design is now built and
   locally verified in both directions.
-- **Self-audit — done, fixes in progress.** A full self-audit of the
+- **Self-audit — done, fixes complete.** A full self-audit of the
   contracts, circuits, programs and this frontend was completed on
-  2026-11-30 (0 Critical / 6 High / 12 Medium / 13 Low / 9 Info). A
+  2026-11-30 (0 Critical / 6 High / 12 Medium / 13 Low / 9 Info).
+  All High, Medium and Low findings have been fixed, and the full
+  local test suites were re-run after the fixes: test_v2 8/8,
+  test_lc 15/15, test_ethlc 11/11, test_stage4 21/21, plus a new
+  regression suite covering the fixes, test_fixes 18/18. A
   self-audit is not a substitute for an independent professional
-  audit. The High findings are being fixed and re-tested before any
-  deployment. A limited trial run using only the developers' own
-  funds is in preparation; the bridge is still not deployed, not
-  live, and no transfers are possible.
+  audit. A limited trial run using only the developers' own funds
+  is in preparation; the bridge is still not deployed, not live,
+  and no transfers are possible.
 
 The contracts and circuits are developed alongside this frontend and are
 not yet published in this repository.
