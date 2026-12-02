@@ -42,6 +42,10 @@
     padding:10px 14px;margin:0 0 6px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
     text-align:center}
   .devbanner span{display:block}
+  .suspdbanner{background:#a16207;color:#fff;font-weight:700;font-size:13.5px;line-height:1.55;
+    padding:10px 14px;margin:0 0 6px;clip-path:polygon(10px 0,100% 0,calc(100% - 10px) 100%,0 100%);
+    text-align:center}
+  .suspdbanner span{display:block}
   .sub{color:var(--muted);font-size:13px;margin-bottom:14px;line-height:1.6}
   .card{background:var(--card);border:2px solid var(--line);padding:16px;margin-bottom:14px;box-shadow:var(--shadow);
     clip-path:polygon(14px 0,100% 0,100% calc(100% - 14px),calc(100% - 14px) 100%,0 100%,0 14px)}
@@ -100,6 +104,7 @@
 </head>
 <body>
 <div class="wrap">
+  <div class="suspdbanner"><span data-i18n="noticeSuspended">Development of this bridge has been suspended, in consideration of the cost burden borne by provers.</span></div>
   <div class="devbanner"><span id="bannerJa" style="display:none">開発段階のページです。このブリッジはまだ稼働していません。送金はできません。</span><span id="bannerEn">Under development — this bridge is not live yet. No transfers are possible.</span>
   </div>
   <header class="top">
@@ -238,6 +243,7 @@ const CONFIG = {
 // ================= 多言語 =================
 const I18N = {
   ja: {
+    noticeSuspended: "証明者になったときの費用面の負担を鑑みて、ブリッジの構築を中断しました",
     title: "ETH ⇄ QL1 ブリッジ", connect: "接続する", badgeNotOpen: "未開通（フォーク前提・未デプロイ）",
     subtitle: "Ethereum と QL1 のあいだで9銘柄を運ぶ双方向ブリッジです。払い出しは自動で、運営は介在しません。フォークと同時に開通する前提の設計です。",
     tabToQl1: "QL1 へ送る", tabToEth: "ETH へ戻す", tabClaim: "請求",
@@ -275,6 +281,7 @@ const I18N = {
     cawNote: "qCAW は総供給の約97%が上位2アドレスに集中しています。在庫はフォークの合意によるジェネシス配分が本線です（旧金庫の残高 約1.03兆 qCAW も原資候補）。ETH 側は CAW が対応トークンです。",
   },
   en: {
+    noticeSuspended: "Development of this bridge has been suspended, in consideration of the cost burden borne by provers.",
     title: "ETH ⇄ QL1 Bridge", connect: "Connect", badgeNotOpen: "Not open yet (fork-based, not deployed)",
     subtitle: "A two-way bridge for 9 tokens between Ethereum and QL1. Payouts are automatic; no operator is involved. Designed to open together with the hard fork.",
     tabToQl1: "Bridge to QL1", tabToEth: "Return to ETH", tabClaim: "Claim",
@@ -312,6 +319,7 @@ const I18N = {
     cawNote: "About 97% of qCAW supply sits in the top 2 addresses. Its reserve is planned as a genesis allocation by fork agreement (the old vault's balance of about 1.03 trillion qCAW is another candidate source). On the ETH side, the paired token is CAW itself.",
   },
   zh: {
+    noticeSuspended: "考虑到证明者所承担的成本负担，本桥的开发已暂停。",
     title: "ETH ⇄ QL1 跨链桥", connect: "连接", badgeNotOpen: "尚未开通（以分叉为前提・未部署）",
     subtitle: "在 Ethereum 与 QL1 之间转移 9 种代币的双向桥。赔付自动执行，无运营方介入。设计为与硬分叉同时开通。",
     tabToQl1: "桥接到 QL1", tabToEth: "返回 ETH", tabClaim: "领取",
@@ -349,6 +357,7 @@ const I18N = {
     cawNote: "qCAW 总供应量约 97% 集中在前 2 个地址。其储备计划通过分叉协议在创世时分配（旧金库约 1.03 万亿 qCAW 的余额也是候选来源）。ETH 侧的对应代币是 CAW 本身。",
   },
   ko: {
+    noticeSuspended: "증명자가 부담하는 비용을 고려하여 이 브리지의 개발을 일시 중단했습니다.",
     title: "ETH ⇄ QL1 브리지", connect: "연결", badgeNotOpen: "미개통 (포크 전제・미배포)",
     subtitle: "Ethereum과 QL1 사이에서 9개 토큰을 옮기는 양방향 브리지입니다. 지급은 자동으로 이루어지며 운영자는 개입하지 않습니다. 하드포크와 동시에 개통하는 설계입니다.",
     tabToQl1: "QL1로 보내기", tabToEth: "ETH로 되돌리기", tabClaim: "청구",
@@ -386,6 +395,7 @@ const I18N = {
     cawNote: "qCAW는 총 공급량의 약 97%가 상위 2개 주소에 집중되어 있습니다. 재고는 포크 합의에 따른 제네시스 배분이 본선입니다 (구 금고의 잔액 약 1.03조 qCAW도 원천 후보). ETH 측의 대응 토큰은 CAW 자체입니다.",
   },
   es: {
+    noticeSuspended: "El desarrollo de este puente ha sido suspendido, en consideración a la carga de costos que asumen los probadores.",
     title: "Puente ETH ⇄ QL1", connect: "Conectar", badgeNotOpen: "Aún no abierto (basado en la bifurcación, no desplegado)",
     subtitle: "Un puente bidireccional para 9 tokens entre Ethereum y QL1. Los pagos son automáticos; no interviene ningún operador. Diseñado para abrirse junto con la bifurcación dura.",
     tabToQl1: "Enviar a QL1", tabToEth: "Volver a ETH", tabClaim: "Reclamar",
@@ -423,6 +433,7 @@ const I18N = {
     cawNote: "Alrededor del 97% del suministro de qCAW está en las 2 direcciones principales. Su reserva está prevista como asignación génesis por acuerdo de la bifurcación (el saldo de la antigua bóveda, unos 1,03 billones de qCAW, es otra fuente candidata). En el lado ETH, el token emparejado es el propio CAW.",
   },
   pt: {
+    noticeSuspended: "O desenvolvimento desta ponte foi suspenso, em consideração ao ônus de custos arcado pelos provadores.",
     title: "Ponte ETH ⇄ QL1", connect: "Conectar", badgeNotOpen: "Ainda não aberta (baseada no fork, não implantada)",
     subtitle: "Uma ponte bidirecional para 9 tokens entre Ethereum e QL1. Os pagamentos são automáticos; nenhum operador está envolvido. Projetada para abrir junto com o hard fork.",
     tabToQl1: "Enviar para QL1", tabToEth: "Voltar para ETH", tabClaim: "Reivindicar",
@@ -460,6 +471,7 @@ const I18N = {
     cawNote: "Cerca de 97% da oferta de qCAW está nos 2 endereços principais. A sua reserva está planejada como alocação gênese por acordo do fork (o saldo do cofre antigo, cerca de 1,03 trilhão de qCAW, é outra fonte candidata). No lado ETH, o token pareado é o próprio CAW.",
   },
   fr: {
+    noticeSuspended: "Le développement de ce pont a été suspendu, en considération de la charge de coûts supportée par les prouveurs.",
     title: "Pont ETH ⇄ QL1", connect: "Connecter", badgeNotOpen: "Pas encore ouvert (basé sur le fork, non déployé)",
     subtitle: "Un pont bidirectionnel pour 9 jetons entre Ethereum et QL1. Les paiements sont automatiques ; aucun opérateur n'intervient. Conçu pour ouvrir en même temps que le hard fork.",
     tabToQl1: "Envoyer vers QL1", tabToEth: "Retour vers ETH", tabClaim: "Réclamer",
@@ -497,6 +509,7 @@ const I18N = {
     cawNote: "Environ 97 % de l'offre de qCAW se trouve dans les 2 adresses principales. Sa réserve est prévue comme une allocation de genèse par accord du fork (le solde de l'ancien coffre, environ 1,03 billion de qCAW, est une autre source candidate). Côté ETH, le jeton apparié est CAW lui-même.",
   },
   de: {
+    noticeSuspended: "Die Entwicklung dieser Bridge wurde ausgesetzt, in Anbetracht der Kostenbelastung, die die Prover tragen.",
     title: "ETH ⇄ QL1 Bridge", connect: "Verbinden", badgeNotOpen: "Noch nicht geöffnet (Fork-basiert, nicht bereitgestellt)",
     subtitle: "Eine Zwei-Wege-Bridge für 9 Token zwischen Ethereum und QL1. Auszahlungen erfolgen automatisch; kein Betreiber ist beteiligt. Entworfen, um zusammen mit dem Hard Fork zu öffnen.",
     tabToQl1: "An QL1 senden", tabToEth: "Zurück an ETH", tabClaim: "Anfordern",
@@ -534,6 +547,7 @@ const I18N = {
     cawNote: "Etwa 97 % des qCAW-Angebots liegen auf den obersten 2 Adressen. Seine Reserve ist als Genesis-Zuteilung per Fork-Vereinbarung geplant (der Saldo des alten Tresors von etwa 1,03 Billionen qCAW ist eine weitere mögliche Quelle). Auf der ETH-Seite ist der gepaarte Token CAW selbst.",
   },
   ru: {
+    noticeSuspended: "Разработка этого моста приостановлена с учётом затрат, которые несут пруверы.",
     title: "Мост ETH ⇄ QL1", connect: "Подключить", badgeNotOpen: "Ещё не открыт (на основе форка, не развёрнут)",
     subtitle: "Двусторонний мост для 9 токенов между Ethereum и QL1. Выплаты автоматические; оператор не участвует. Спроектирован для открытия вместе с хардфорком.",
     tabToQl1: "Отправить в QL1", tabToEth: "Вернуть в ETH", tabClaim: "Запросить",
@@ -571,6 +585,7 @@ const I18N = {
     cawNote: "Около 97% предложения qCAW находится на двух крупнейших адресах. Его резерв запланирован как генезис-распределение по соглашению форка (баланс старого хранилища около 1,03 трлн qCAW — ещё один кандидатный источник). На стороне ETH парный токен — сам CAW.",
   },
   it: {
+    noticeSuspended: "Lo sviluppo di questo ponte è stato sospeso, in considerazione dell'onere dei costi sostenuto dai prover.",
     title: "Ponte ETH ⇄ QL1", connect: "Connetti", badgeNotOpen: "Non ancora aperto (basato sul fork, non distribuito)",
     subtitle: "Un ponte bidirezionale per 9 token tra Ethereum e QL1. I pagamenti sono automatici; nessun operatore è coinvolto. Progettato per aprire insieme all'hard fork.",
     tabToQl1: "Invia a QL1", tabToEth: "Torna a ETH", tabClaim: "Richiedi",
@@ -608,6 +623,7 @@ const I18N = {
     cawNote: "Circa il 97% dell'offerta di qCAW si trova nei 2 indirizzi principali. La sua riserva è pianificata come allocazione di genesi tramite accordo del fork (il saldo della vecchia cassaforte, circa 1,03 trilioni di qCAW, è un'altra fonte candidata). Sul lato ETH, il token abbinato è CAW stesso.",
   },
   nl: {
+    noticeSuspended: "De ontwikkeling van deze bridge is opgeschort, met het oog op de kostenlast die provers dragen.",
     title: "ETH ⇄ QL1 Bridge", connect: "Verbinden", badgeNotOpen: "Nog niet open (gebaseerd op de fork, niet uitgerold)",
     subtitle: "Een tweerichtingsbridge voor 9 tokens tussen Ethereum en QL1. Uitbetalingen zijn automatisch; er is geen operator bij betrokken. Ontworpen om samen met de hard fork te openen.",
     tabToQl1: "Naar QL1 sturen", tabToEth: "Terug naar ETH", tabClaim: "Claimen",
@@ -645,6 +661,7 @@ const I18N = {
     cawNote: "Ongeveer 97% van het qCAW-aanbod staat op de top 2 adressen. De reserve is gepland als genesis-toewijzing via de fork-overeenkomst (het saldo van de oude kluis, ongeveer 1,03 biljoen qCAW, is een andere kandidaat-bron). Aan de ETH-kant is de gekoppelde token CAW zelf.",
   },
   fa: {
+    noticeSuspended: "توسعهٔ این پل با توجه به بار هزینه‌ای که بر دوش اثبات‌کنندگان است، موقتاً متوقف شده است.",
     title: "پل ETH ⇄ QL1", connect: "اتصال", badgeNotOpen: "هنوز باز نشده است (مبتنی بر فورک، مستقر نشده)",
     subtitle: "پلی دوطرفه برای ۹ توکن میان اتریوم و QL1. پرداخت‌ها خودکار است؛ هیچ اپراتوری دخالت ندارد. طراحی شده تا هم‌زمان با هارد فورک باز شود.",
     tabToQl1: "ارسال به QL1", tabToEth: "بازگشت به ETH", tabClaim: "دریافت",
@@ -682,6 +699,7 @@ const I18N = {
     cawNote: "حدود ۹۷٪ از عرضه qCAW در ۲ نشانی برتر قرار دارد. ذخیره آن به‌صورت تخصیص جنسیس بر اساس توافق فورک برنامه‌ریزی شده است (موجودی خزانه قدیمی، حدود ۱٫۰۳ تریلیون qCAW، منبع نامزد دیگری است). در سمت ETH، توکن جفت‌شده خود CAW است.",
   },
   ar: {
+    noticeSuspended: "تم تعليق تطوير هذا الجسر، مراعاةً لعبء التكاليف الذي يتحمّله المُثبِتون.",
     title: "جسر ETH ⇄ QL1", connect: "اتصال", badgeNotOpen: "غير مفتوح بعد (قائم على الانقسام، غير منشور)",
     subtitle: "جسر ثنائي الاتجاه لـ 9 رموز بين إيثريوم وQL1. المدفوعات تلقائية؛ لا يتدخل أي مشغّل. مصمم ليفتح مع الانقسام الصلب.",
     tabToQl1: "إرسال إلى QL1", tabToEth: "عودة إلى ETH", tabClaim: "المطالبة",
@@ -719,6 +737,7 @@ const I18N = {
     cawNote: "نحو 97% من معروض qCAW موجود في أكبر عنوانين. احتياطيه مخطط كتخصيص نشأة بموجب اتفاق الانقسام (رصيد الخزنة القديمة، نحو 1.03 تريليون qCAW، مصدر مرشح آخر). على جهة ETH، الرمز المقترن هو CAW نفسه.",
   },
   tr: {
+    noticeSuspended: "Bu köprünün geliştirilmesi, kanıtlayıcıların üstlendiği maliyet yükü göz önünde bulundurularak askıya alınmıştır.",
     title: "ETH ⇄ QL1 Köprüsü", connect: "Bağlan", badgeNotOpen: "Henüz açık değil (fork tabanlı, dağıtılmadı)",
     subtitle: "Ethereum ile QL1 arasında 9 token için çift yönlü bir köprü. Ödemeler otomatiktir; hiçbir operatör dahil değildir. Sert çatallanmayla birlikte açılacak şekilde tasarlandı.",
     tabToQl1: "QL1'e gönder", tabToEth: "ETH'ye dön", tabClaim: "Talep et",
@@ -756,6 +775,7 @@ const I18N = {
     cawNote: "qCAW arzının yaklaşık %97'si en büyük 2 adreste bulunuyor. Rezervi, fork anlaşmasıyla genesis tahsisi olarak planlanıyor (eski kasanın yaklaşık 1,03 trilyon qCAW bakiyesi başka bir aday kaynak). ETH tarafında eşleşen token CAW'ın kendisidir.",
   },
   hi: {
+    noticeSuspended: "प्रूवर्स द्वारा वहन किए जाने वाले लागत बोझ को ध्यान में रखते हुए, इस ब्रिज का विकास निलंबित कर दिया गया है।",
     title: "ETH ⇄ QL1 ब्रिज", connect: "कनेक्ट करें", badgeNotOpen: "अभी खुला नहीं (फोर्क-आधारित, तैनात नहीं)",
     subtitle: "Ethereum और QL1 के बीच 9 टोकन के लिए दो-तरफ़ा ब्रिज। भुगतान स्वचालित हैं; कोई ऑपरेटर शामिल नहीं है। हार्ड फोर्क के साथ खुलने के लिए डिज़ाइन किया गया।",
     tabToQl1: "QL1 को भेजें", tabToEth: "ETH पर वापस", tabClaim: "दावा करें",
@@ -793,6 +813,7 @@ const I18N = {
     cawNote: "qCAW की आपूर्ति का लगभग 97% शीर्ष 2 पतों में है। इसकी आरक्षित निधि फोर्क समझौते द्वारा जेनेसिस आवंटन के रूप में योजनाबद्ध है (पुराने वॉल्ट की लगभग 1.03 ट्रिलियन qCAW शेष राशि एक अन्य उम्मीदवार स्रोत है)। ETH पक्ष पर युग्मित टोकन स्वयं CAW है।",
   },
   id: {
+    noticeSuspended: "Pengembangan bridge ini telah ditangguhkan, dengan mempertimbangkan beban biaya yang ditanggung oleh para prover.",
     title: "Jembatan ETH ⇄ QL1", connect: "Hubungkan", badgeNotOpen: "Belum dibuka (berbasis fork, belum diterapkan)",
     subtitle: "Jembatan dua arah untuk 9 token antara Ethereum dan QL1. Pembayaran otomatis; tidak ada operator yang terlibat. Dirancang untuk dibuka bersama hard fork.",
     tabToQl1: "Kirim ke QL1", tabToEth: "Kembali ke ETH", tabClaim: "Klaim",
@@ -830,6 +851,7 @@ const I18N = {
     cawNote: "Sekitar 97% pasokan qCAW berada di 2 alamat teratas. Cadangannya direncanakan sebagai alokasi genesis berdasarkan kesepakatan fork (saldo vault lama sekitar 1,03 triliun qCAW adalah sumber kandidat lain). Di sisi ETH, token pasangannya adalah CAW itu sendiri.",
   },
   vi: {
+    noticeSuspended: "Việc phát triển cầu nối này đã tạm dừng, xét đến gánh nặng chi phí mà các prover phải gánh chịu.",
     title: "Cầu ETH ⇄ QL1", connect: "Kết nối", badgeNotOpen: "Chưa mở (dựa trên fork, chưa triển khai)",
     subtitle: "Cầu hai chiều cho 9 token giữa Ethereum và QL1. Thanh toán tự động; không có nhà điều hành nào tham gia. Được thiết kế để mở cùng với hard fork.",
     tabToQl1: "Gửi tới QL1", tabToEth: "Trở lại ETH", tabClaim: "Nhận",
@@ -867,6 +889,7 @@ const I18N = {
     cawNote: "Khoảng 97% nguồn cung qCAW nằm ở 2 địa chỉ hàng đầu. Dự trữ của nó được lên kế hoạch dưới dạng phân bổ genesis theo thỏa thuận fork (số dư của vault cũ, khoảng 1,03 nghìn tỷ qCAW, là một nguồn ứng viên khác). Ở phía ETH, token ghép đôi là chính CAW.",
   },
   th: {
+    noticeSuspended: "การพัฒนาบริดจ์นี้ถูกระงับชั่วคราว โดยคำนึงถึงภาระค่าใช้จ่ายที่ผู้พิสูจน์ (prover) ต้องแบกรับ",
     title: "สะพาน ETH ⇄ QL1", connect: "เชื่อมต่อ", badgeNotOpen: "ยังไม่เปิด (อิงตามฟอร์ก ยังไม่ปรับใช้)",
     subtitle: "สะพานสองทางสำหรับ 9 โทเคนระหว่าง Ethereum และ QL1 การจ่ายเงินเป็นอัตโนมัติ ไม่มีผู้ดำเนินการเข้ามาเกี่ยวข้อง ออกแบบให้เปิดพร้อมกับฮาร์ดฟอร์ก",
     tabToQl1: "ส่งไป QL1", tabToEth: "กลับไป ETH", tabClaim: "รับเงิน",
@@ -904,6 +927,7 @@ const I18N = {
     cawNote: "อุปทาน qCAW ประมาณ 97% อยู่ใน 2 ที่อยู่สูงสุด เงินสำรองของมันวางแผนเป็นการจัดสรรเจเนซิสตามข้อตกลงของฟอร์ก (ยอดคงเหลือของห้องนิรภัยเก่าประมาณ 1.03 ล้านล้าน qCAW เป็นแหล่ง候補อีกแหล่ง) ฝั่ง ETH โทเคนที่จับคู่คือ CAW เอง",
   },
   pl: {
+    noticeSuspended: "Rozwój tego mostu został zawieszony, z uwagi na obciążenie kosztami ponoszone przez proverów.",
     title: "Most ETH ⇄ QL1", connect: "Połącz", badgeNotOpen: "Jeszcze nieotwarty (oparty na forku, niewdrożony)",
     subtitle: "Dwukierunkowy most dla 9 tokenów między Ethereum a QL1. Wypłaty są automatyczne; żaden operator nie jest zaangażowany. Zaprojektowany, aby otworzyć się wraz z twardym forkiem.",
     tabToQl1: "Wyślij do QL1", tabToEth: "Wróć do ETH", tabClaim: "Odbierz",
@@ -941,6 +965,7 @@ const I18N = {
     cawNote: "Około 97% podaży qCAW znajduje się na 2 najwyższych adresach. Jego rezerwa jest planowana jako alokacja genesis na mocy porozumienia forka (saldo starego skarbca, około 1,03 biliona qCAW, to kolejne źródło kandydujące). Po stronie ETH sparowanym tokenem jest sam CAW.",
   },
   uk: {
+    noticeSuspended: "Розробку цього моста призупинено з огляду на витрати, які несуть прувери.",
     title: "Міст ETH ⇄ QL1", connect: "Підключити", badgeNotOpen: "Ще не відкрито (на основі форку, не розгорнуто)",
     subtitle: "Двосторонній міст для 9 токенів між Ethereum та QL1. Виплати автоматичні; жоден оператор не залучений. Спроєктовано для відкриття разом із хардфорком.",
     tabToQl1: "Надіслати до QL1", tabToEth: "Повернути до ETH", tabClaim: "Отримати",

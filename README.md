@@ -1,7 +1,10 @@
-# ETH ⇄ QL1 Bridge (under development)
+# ETH ⇄ QL1 Bridge (development suspended)
 
-**Status: under development. Nothing is deployed, the bridge is not live,
-and no transfers are possible.**
+**Status: development suspended (2026-12-02). Development of this bridge
+has been suspended, in consideration of the cost burden borne by provers.
+（証明者になったときの費用面の負担を鑑みて、ブリッジの構築を中断しました。）
+Nothing is deployed, the bridge is not live, and no transfers are
+possible.**
 
 A two-way bridge between Ethereum and QL1 for the 9 token pairs the old
 bridge had open — USDT, USDC, DAI, WETH, CAW, OSAK, DOGS, SLACK, xFUND —
@@ -49,7 +52,8 @@ verification engine as the final form.
   line.** A recursive aggregation engine — signature
   verification split into chunks and aggregated recursively
   into a single proof, removing the circuit-level cap on
-  validator-set size — is in active development, and the
+  validator-set size — is the adopted direction (development
+  suspended as of 2026-12-02; see Status above), and the
   trial start waits for it: deployment and renouncement
   happen on the aggregation engine once it is built and
   proven. The fixed-size (cap-16) step/skip circuits verified
@@ -163,6 +167,13 @@ mathematics.
   following the prepared runbook — comes after that. It has
   not happened yet — the bridge is still not deployed, not
   live, and no transfers are possible.
+- **Development suspended (2026-12-02).** Development of this
+  bridge has been suspended, in consideration of the cost
+  burden borne by provers. The design decisions and progress
+  notes above stand as the record of the work; the next step
+  described in the previous entry is on hold. Nothing is
+  deployed, the bridge is not live, and no transfers are
+  possible.
 
 The contracts and circuits are developed alongside this frontend and are
 not yet published in this repository.
