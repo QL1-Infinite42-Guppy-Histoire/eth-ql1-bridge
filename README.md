@@ -2,7 +2,6 @@
 
 **Status: development suspended (2026-12-02). Development of this bridge
 has been suspended, in consideration of the cost burden borne by provers.
-（証明者になったときの費用面の負担を鑑みて、ブリッジの構築を中断しました。）
 Nothing is deployed, the bridge is not live, and no transfers are
 possible.**
 
